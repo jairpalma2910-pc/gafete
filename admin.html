@@ -435,6 +435,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const d2 = d => String(d).padStart(2,"0");
 let token = "", me = null, DATA = null, items = [], estado = "todos", shown = 100;
+const cacheArch = new Map();
 
 function toast(m){ const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2800); }
 document.addEventListener("pointerdown", e => {
@@ -502,7 +503,7 @@ async function cargar(){
   try {
     const r = await api({ action:"datos" });
     if (!r.ok) throw new Error(r.error);
-    DATA = r; armar(); pintarResumen(); pintarLista();
+    DATA = r; cacheArch.clear(); armar(); pintarResumen(); pintarLista();
   } catch(e){ if (e.message !== "sesion") $("dists").innerHTML = `<div class="empty">No se pudieron cargar los datos. ${esc(e.message)}</div>`; }
   busy($("bRefresh"), false);
 }
@@ -597,9 +598,9 @@ async function detalle(curp){
     try { const f = await archivo(curp, "foto"); $("dPh").innerHTML = `<img src="data:image/jpeg;base64,${f}" alt="">`; } catch(e){ $("dPh").innerHTML = `<svg width="46" height="46" viewBox="0 0 24 24" fill="#cfc6c9"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>`; }
   }
 }
-const cacheArch = new Map();
 async function archivo(curp, tipo){
-  const k = curp + tipo; if (cacheArch.has(k)) return cacheArch.get(k);
+  const it = items.find(x => x.curp === curp);
+  const k = curp + tipo + "|" + (it && it.reg ? it.reg.fecha + "|" + it.reg.veces : ""); if (cacheArch.has(k)) return cacheArch.get(k);
   const r = await api({ action:"archivo", curp, tipo }); if (!r.ok) throw new Error(r.error || "No disponible");
   cacheArch.set(k, r.b64); return r.b64;
 }
