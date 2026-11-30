@@ -367,6 +367,30 @@
   .loupe i{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border:2px solid #2ecc71;border-radius:50%}
   .cropMsg{min-height:20px;font-size:13.5px;font-weight:700;color:#f1c40f;text-align:center;margin:10px 0 4px}
   .cropBtns{display:grid;grid-template-columns:1fr 1.5fr;gap:10px;width:100%;max-width:420px}
+  .mustCrop{background:#fff4e5;border:1.5px solid #f3c98a;color:#7a4b00;border-radius:12px;padding:11px 13px;font-size:13px;line-height:1.45;margin:-4px 0 14px}
+  .hd.pend{background:rgba(243,156,18,.45);box-shadow:0 0 0 2px #f39c12,0 2px 8px rgba(0,0,0,.5);animation:pulseH 1.2s infinite}
+  @keyframes pulseH{50%{transform:scale(1.18)}}
+  .cropCount{font-size:14px;font-weight:800;margin-top:10px;color:#f39c12}
+  .cropCount.ok{color:#2ecc71}
+  #cropOk:disabled{opacity:.45}
+  .cropTip,.cropRev{position:absolute;inset:0;background:rgba(13,10,11,.94);display:none;align-items:center;justify-content:center;padding:20px;z-index:3}
+  .cropTip.show,.cropRev.show{display:flex;animation:fadeIn .25s}
+  .tipBox{background:#fff;color:#1f1416;border-radius:18px;padding:20px;max-width:360px;text-align:center}
+  .tipBox b{font-size:18px;color:#7a1f30}
+  .tipBox p{font-size:14px;line-height:1.45;margin:10px 0 0;color:#4a3d40}
+  .tipBox p.small{font-size:12.5px;color:#b45309;font-weight:700}
+  .tipBox .btn{width:100%;margin-top:14px}
+  .tipAnim{width:100%;max-width:240px;margin:12px auto 0;display:block}
+  .tD{fill:#fff;stroke:#2ecc71;stroke-width:3}
+  .tD0{animation:t0 3s infinite}.tD1{animation:t1 3s infinite}.tD2{animation:t2 3s infinite}.tD3{animation:t3 3s infinite}
+  @keyframes t0{0%,15%{cx:30px;cy:25px}45%,100%{cx:42px;cy:41px}}
+  @keyframes t1{0%,25%{cx:195px;cy:25px}55%,100%{cx:171px;cy:30px}}
+  @keyframes t2{0%,35%{cx:195px;cy:130px}65%,100%{cx:178px;cy:111px}}
+  @keyframes t3{0%,45%{cx:30px;cy:130px}75%,100%{cx:49px;cy:122px}}
+  .cropRev{flex-direction:column;gap:12px;text-align:center;color:#fff}
+  .cropRev b{font-size:19px}
+  .cropRev img{width:min(88vw,420px);border-radius:12px;border:3px solid #fff}
+  .cropRev p{margin:0;font-size:14px;color:#ddd}
   .toast{position:fixed;left:50%;top:16px;transform:translate(-50%,calc(-100% - 40px));background:var(--txt);color:#fff;padding:12px 18px;border-radius:30px;font-size:14px;font-weight:700;z-index:80;transition:transform .4s cubic-bezier(.2,1.3,.4,1);box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:92vw;text-align:center}
   .toast.show{transform:translate(-50%,0)}
   .confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:70;pointer-events:none;border-radius:2px;animation:fall linear forwards}
@@ -460,6 +484,7 @@
         <div><span>🪪</span><p><b>Solo el frente</b> de tu INE, completa dentro del recuadro</p></div>
         <div><span>✨</span><p><b>Sin reflejos</b>: sobre una mesa, con buena luz</p></div>
       </div>
+      <div class="mustCrop"><b>⚠️ Obligatorio:</b> después de tomar la foto vas a <b>recortar tu INE</b>, moviendo los 4 puntos verdes a las 4 esquinas de la credencial. Debe quedar al ras, sin mesa ni fondo.</div>
       <button class="btn btn-main camBtn" id="btnIne" type="button"><span class="ico">🪪</span> <span id="ineTxt">Tomar foto de mi INE</span></button>
       <div class="photoOk" id="ineOk"><img id="ineThumb" alt="" style="width:86px;object-fit:cover"><div><b>✓ ¡INE lista!</b><span>Revísala en el reverso de la vista previa.</span></div></div>
     </section>
@@ -612,10 +637,26 @@
     <div class="hd" data-i="0"></div><div class="hd" data-i="1"></div><div class="hd" data-i="2"></div><div class="hd" data-i="3"></div>
     <div class="loupe" id="loupe"><i></i></div>
   </div>
+  <div class="cropCount" id="cropCount"></div>
   <div class="cropMsg" id="cropMsg"></div>
   <div class="cropBtns">
     <button class="btn btn-sec" type="button" id="cropAgain">Repetir foto</button>
-    <button class="btn btn-main" type="button" id="cropOk">Recortar y usar</button>
+    <button class="btn btn-main" type="button" id="cropOk">Recortar</button>
+  </div>
+  <div class="cropTip" id="cropTip"><div class="tipBox">
+    <b>Recorta tu INE al ras</b>
+    <svg viewBox="0 0 220 150" class="tipAnim"><rect x="10" y="10" width="200" height="130" rx="8" fill="#8a6a4a"/><g transform="rotate(-5 110 75)"><rect x="45" y="35" width="130" height="82" rx="7" fill="#e9eef2"/><rect x="55" y="45" width="60" height="7" fill="#9b2c40"/><rect x="55" y="58" width="28" height="44" fill="#8899aa"/><rect x="90" y="60" width="72" height="5" fill="#555"/><rect x="90" y="70" width="72" height="5" fill="#555"/><rect x="90" y="80" width="60" height="5" fill="#555"/></g>
+      <polygon class="tPoly" fill="rgba(46,204,113,.2)" stroke="#2ecc71" stroke-width="2"/>
+      <circle class="tD tD0" r="7"/><circle class="tD tD1" r="7"/><circle class="tD tD2" r="7"/><circle class="tD tD3" r="7"/></svg>
+    <p>Arrastra <b>cada uno de los 4 puntos</b> a una esquina de tu credencial. Usa la lupa para dejarlos justo en la orilla.</p>
+    <p class="small">No se puede continuar hasta que acomodes las 4 esquinas.</p>
+    <button class="btn btn-main" type="button" id="tipOk">Entendido</button>
+  </div></div>
+  <div class="cropRev" id="cropRev">
+    <b>¿Quedó al ras, sin mesa ni fondo?</b>
+    <img id="cropRes" alt="INE recortada">
+    <p>Debe verse <b>solo tu credencial</b>, completa y derecha.</p>
+    <div class="cropBtns"><button class="btn btn-sec" type="button" id="revFix">Volver a ajustar</button><button class="btn btn-main" type="button" id="revYes">Sí, quedó bien</button></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -925,7 +966,7 @@ function revisarLuz(){
   if (camMode === "ine"){
     if (cara < 70){ hint = "💡 Falta luz: busca un lugar más iluminado"; cls = "bad"; setCk("ckLuz","bad","Falta luz"); luzOk = false; }
     else if (sat / nin > .06){ hint = "✨ Hay reflejo: inclina un poco la INE"; cls = "bad"; setCk("ckLuz","warn","Reflejo"); luzOk = false; }
-    else { luzOk = true; setCk("ckLuz","ok","Buena luz"); hint = "✓ Que se vean las 4 orillas y toma la foto"; cls = "good"; }
+    else { luzOk = true; setCk("ckLuz","ok","Buena luz"); hint = "✓ Que se vean las 4 orillas · luego la recortas"; cls = "good"; }
     if (!counting){ $("camHint").textContent = hint; $("camHint").className = "camHint " + cls; }
     $("ring").setAttribute("stroke", luzOk ? "#2ecc71" : "#fff");
     return;
@@ -1010,7 +1051,19 @@ function abrirRecorte(src, box){
   $("cropImg").onload = () => { colocarPuntos(); };
   $("cropImg").src = url; $("loupe").style.backgroundImage = `url(${url})`;
   $("cropMsg").textContent = ""; $("crop").classList.add("show"); document.body.style.overflow = "hidden";
+  tocados = [false, false, false, false]; marcarTocados();
+  $("cropRev").classList.remove("show"); $("cropTip").classList.add("show");
 }
+let tocados = [false, false, false, false];
+function marcarTocados(){
+  document.querySelectorAll(".hd").forEach((el, i) => el.classList.toggle("pend", !tocados[i]));
+  const n = tocados.filter(Boolean).length, c = $("cropCount");
+  c.textContent = n < 4 ? `Esquinas acomodadas: ${n} de 4` : "✓ Las 4 esquinas están listas";
+  c.className = "cropCount" + (n === 4 ? " ok" : "");
+  $("cropOk").disabled = n < 4;
+}
+$("tipOk").onclick = () => $("cropTip").classList.remove("show");
+$("revFix").onclick = () => $("cropRev").classList.remove("show");
 function colocarPuntos(){
   const im = $("cropImg"), st = $("cropStage"), r = im.getBoundingClientRect(), sr = st.getBoundingClientRect();
   const ox = r.left - sr.left, oy = r.top - sr.top, w = r.width, h = r.height;
@@ -1022,6 +1075,7 @@ window.addEventListener("resize", () => { if ($("crop").classList.contains("show
 document.querySelectorAll(".hd").forEach(el => {
   el.addEventListener("pointerdown", e => {
     e.preventDefault(); el.setPointerCapture(e.pointerId); const i = +el.dataset.i, lp = $("loupe"); lp.style.display = "block";
+    tocados[i] = true; marcarTocados();
     const mover = ev => {
       const r = $("cropImg").getBoundingClientRect(), sr = $("cropStage").getBoundingClientRect();
       const x = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)), y = Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height));
@@ -1068,6 +1122,12 @@ function enderezar(src, pts){
   }
   og.putImageData(od, 0, 0); return out;
 }
+let cropUrl = null;
+$("revYes").onclick = () => {
+  const img = new Image();
+  img.onload = () => { setIne(img, cropUrl); $("cropRev").classList.remove("show"); $("crop").classList.remove("show"); document.body.style.overflow = ""; };
+  img.src = cropUrl;
+};
 $("cropAgain").onclick = () => { $("crop").classList.remove("show"); document.body.style.overflow = ""; facing = "environment"; modoCam("ine"); abrirCam(); };
 $("cropOk").onclick = () => {
   const P = cropPts.map(([x, y]) => [x * cropSrc.width, y * cropSrc.height]), d = (a, b) => Math.hypot(a[0]-b[0], a[1]-b[1]);
@@ -1076,11 +1136,11 @@ $("cropOk").onclick = () => {
   if (ancho < cropSrc.width * .25){ $("cropMsg").textContent = "⚠️ El recorte está muy chico: pon los puntos en las esquinas de tu INE"; return; }
   if (ratio < 1.25 || ratio > 2){ $("cropMsg").textContent = "⚠️ Revisa los puntos: deben quedar en las 4 esquinas de la credencial"; return; }
   if (area < cropSrc.width * cropSrc.height * .08){ $("cropMsg").textContent = "⚠️ Acerca más la credencial y vuelve a tomar la foto"; return; }
+  if (tocados.some(t => !t)){ $("cropMsg").textContent = "⚠️ Acomoda los 4 puntos en las esquinas de tu INE"; return; }
   const b = $("cropOk"); b.disabled = true; b.textContent = "Recortando...";
   setTimeout(() => {
-    const out = enderezar(cropSrc, cropPts), url = out.toDataURL("image/jpeg", 0.9), img = new Image();
-    img.onload = () => { setIne(img, url); $("crop").classList.remove("show"); document.body.style.overflow = ""; b.disabled = false; b.textContent = "Recortar y usar"; };
-    img.src = url;
+    const out = enderezar(cropSrc, cropPts); cropUrl = out.toDataURL("image/jpeg", 0.9);
+    $("cropRes").src = cropUrl; $("cropRev").classList.add("show"); b.disabled = false; b.textContent = "Recortar";
   }, 30);
 };
 function setIne(img, url){
