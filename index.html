@@ -365,10 +365,9 @@
       <h2><span class="num" id="n2">2</span> Tu distrito y sección</h2>
       <p class="sub" id="seccSub">Elige tu distrito federal y busca la sección que te toca.</p>
       <div class="sugBox" id="sugBox" style="display:none">
-        <div class="sbTag"><span class="dot">✓</span> Sección sugerida para ti</div>
+        <div class="sbTag"><span class="dot">✓</span> <span id="sbTagTxt">Tu sección asignada</span></div>
         <div class="sbRow"><div class="sbNum" id="sbNum"></div><div class="sbDet" id="sbDet"></div><button class="sbUse" id="sbUse" type="button">Usar esta</button></div>
       </div>
-      <button class="linkbtn notMine" id="notMine" type="button" style="display:none">Esta no es mi sección</button>
       <div id="manual">
       <div class="dgrid" id="dgrid"></div>
       <div class="field sbox" id="fSecc">
@@ -661,22 +660,16 @@ function pickSeccion(s, custom){
   return true;
 }
 function aplicarSugerencia(){
-  if (!asignada || !asignada.seccion){ $("sugBox").style.display = "none"; $("notMine").style.display = "none"; $("manual").style.display = ""; return; }
+  if (!asignada || !asignada.seccion){ $("sugBox").style.display = "none"; $("manual").style.display = ""; return; }
   const info = SECC.get(Number(asignada.seccion)), d = Number(asignada.distrito) || (info && info.df);
   $("sbNum").textContent = asignada.seccion;
   $("sbDet").innerHTML = `${info ? info.mun : "Baja California"}<br>Distrito ${String(d).padStart(2,"0")}`;
-  $("sugBox").style.display = ""; $("notMine").style.display = ""; $("manual").style.display = "none";
-  $("seccSub").textContent = "Esta es la sección que tienes asignada. Si no es la tuya, cámbiala abajo.";
+  $("sugBox").style.display = ""; $("manual").style.display = "none";
+  $("sbTagTxt").textContent = "Tu sección asignada";
+  $("seccSub").textContent = "Esta es la sección que tienes asignada en tu estructura.";
   if (d) selectDistrito(d, false);
   pickSeccion(Number(asignada.seccion), !info);
 }
-$("notMine").onclick = () => {
-  seccion = null; seccionCustom = false; $("seccion").value = ""; avisoOcupada(null);
-  $("sugBox").classList.add("off"); $("sugBox").classList.remove("sel");
-  $("manual").style.display = ""; $("notMine").style.display = "none";
-  $("seccSub").textContent = "Elige tu distrito y busca tu sección.";
-  update(); setTimeout(() => $("seccion").focus(), 150);
-};
 $("sbUse").onclick = () => { aplicarSugerencia(); toast("Sección sugerida seleccionada ✓"); };
 function renderSugs(){
   const q = $("seccion").value.replace(/\D/g,""), box = $("sugs");
@@ -1069,7 +1062,7 @@ async function registrarYDescargar(){
       : '<button class="btn btn-main" type="button" id="regRetry">Intentar de nuevo</button><button class="btn btn-sec" type="button" id="regClose">Cerrar</button>';
     if ($("regRetry")) $("regRetry").onclick = () => { $("regIco").textContent = "🪪"; registrarYDescargar(); };
     if ($("regClose")) $("regClose").onclick = () => { R.className = "reg"; $("regIco").textContent = "🪪"; };
-    if ($("regFix")) $("regFix").onclick = () => { R.className = "reg"; $("regIco").textContent = "🪪"; if ($("notMine").style.display !== "none") $("notMine").click(); $("cardSecc").scrollIntoView({behavior:"smooth", block:"center"}); };
+    if ($("regFix")) $("regFix").onclick = () => { R.className = "reg"; $("regIco").textContent = "🪪"; $("cardSecc").scrollIntoView({behavior:"smooth", block:"center"}); };
   }
 }
 function canShareFile(){ try { return !!(navigator.canShare && navigator.canShare({files:[new File([new Blob(["x"],{type:"application/pdf"})],"a.pdf",{type:"application/pdf"})]})); } catch(e){ return false; } }
@@ -1181,7 +1174,7 @@ if (API_URL){
     asignada = r.asignada || null; ocupadas = new Set(r.ocupadas || []);
     if (!seccion) aplicarSugerencia();
     else if (asignada && Number(asignada.seccion) === Number(seccion)){ $("sugBox").style.display = ""; aplicarSugerencia(); }
-    else if (asignada){ const prev = seccion, pc = seccionCustom; aplicarSugerencia(); $("notMine").onclick(); pickSeccion(prev, pc); }
+    else if (asignada){ aplicarSugerencia(); }
   }).catch(() => {});
 }
 Promise.all([new Promise(r => { front.onload = r; front.src = FRONT_SRC; }), new Promise(r => { back.onload = r; back.src = BACK_SRC; })]).then(() => {
