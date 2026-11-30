@@ -331,6 +331,8 @@
   .exitModal .exitIco{font-size:46px;margin-bottom:6px}
   .exitModal h3{color:#1f1416!important;font-size:20px;margin:0 0 8px}
   .exitModal p{color:var(--muted);font-size:14.5px;line-height:1.5;margin:0 0 18px}
+  .donePrev{display:flex;justify-content:center;margin:4px 0 16px}
+  .donePrev img{width:150px;border-radius:8px;box-shadow:0 8px 24px rgba(60,10,20,.22);animation:popIn .5s .15s both cubic-bezier(.2,1.3,.4,1)}
   .toast{position:fixed;left:50%;top:16px;transform:translate(-50%,calc(-100% - 40px));background:var(--txt);color:#fff;padding:12px 18px;border-radius:30px;font-size:14px;font-weight:700;z-index:80;transition:transform .4s cubic-bezier(.2,1.3,.4,1);box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:92vw;text-align:center}
   .toast.show{transform:translate(-50%,0)}
   .confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:70;pointer-events:none;border-radius:2px;animation:fall linear forwards}
@@ -461,8 +463,14 @@
 <div class="overlay center" id="ovDone"><div class="modal">
   <svg class="check" viewBox="0 0 80 80"><circle cx="40" cy="40" r="36"/><path d="M24 41 l11 11 l21 -23"/></svg>
   <h3>¡Listo, <span id="doneName"></span>!</h3>
-  <p class="lead">Tu gafete ya se descargó en tu teléfono.</p>
+  <p class="lead">Tu registro quedó guardado. Así quedó tu gafete:</p>
   <div class="saveSt" id="saveSt" style="display:none"></div>
+  <div class="donePrev"><img id="donePrev" alt="Tu gafete"></div>
+  <div class="mbtns" style="margin-bottom:16px">
+    <button class="btn btn-main" id="btnAgain" type="button"><span class="ico">⬇️</span> Descargar PDF para imprimir</button>
+    <button class="btn btn-sec" id="btnShare" type="button"><span class="ico">📤</span> Compartir PDF (WhatsApp)</button>
+    <button class="btn btn-sec" id="btnImg" type="button"><span class="ico">🖼️</span> Guardar como imagen</button>
+  </div>
   <div class="howto">
     <h4>🖨️ Cómo imprimirlo</h4>
     <ol>
@@ -473,9 +481,6 @@
     </ol>
   </div>
   <div class="mbtns">
-    <button class="btn btn-main" id="btnShare" type="button"><span class="ico">📤</span> Compartir PDF (WhatsApp)</button>
-    <button class="btn btn-sec" id="btnImg" type="button"><span class="ico">🖼️</span> Guardar como imagen</button>
-    <button class="btn btn-sec" id="btnAgain" type="button"><span class="ico">⬇️</span> Descargar PDF otra vez</button>
     <button class="linkbtn" id="btnClose" type="button" style="text-align:center">Cerrar</button>
   </div>
 </div></div>
@@ -1102,10 +1107,10 @@ async function registrarYDescargar(){
     }
     regStep(3, "act"); await espera(250);
     lastPdf = makePdf(); regStep(3, "ok");
-    R.className = "reg show done"; $("regTitle").textContent = actualizado ? "¡Registro actualizado!" : "¡Registro guardado!"; $("regSub").textContent = "Tu gafete se está descargando...";
-    vib([40,60,40]); await espera(1100);
-    download(lastPdf, fileBase() + ".pdf");
+    R.className = "reg show done"; $("regTitle").textContent = actualizado ? "¡Registro actualizado!" : "¡Registro guardado!"; $("regSub").textContent = "¡Todo salió bien!";
+    vib([40,60,40]); await espera(1200);
     R.className = "reg";
+    $("donePrev").src = canvas.toDataURL("image/jpeg", 0.8);
     $("doneName").textContent = fullName().nombres.split(" ")[0].charAt(0) + fullName().nombres.split(" ")[0].slice(1).toLowerCase();
     $("btnShare").style.display = canShareFile() ? "" : "none";
     $("saveSt").style.display = API_URL ? "flex" : "none"; $("saveSt").className = "saveSt ok"; $("saveSt").innerHTML = actualizado ? "✅ Registro actualizado" : "✅ Registro guardado";
@@ -1132,7 +1137,7 @@ $("btnShare").onclick = async () => {
   catch(e){ if (e.name !== "AbortError") toast("No se pudo compartir, usa el archivo descargado"); }
 };
 $("btnImg").onclick = () => { render(); canvas.toBlob(bl => { download(bl, fileBase()+".jpg"); toast("🖼️ Imagen guardada"); }, "image/jpeg", 0.92); };
-$("btnAgain").onclick = () => { if (lastPdf){ download(lastPdf, fileBase()+".pdf"); toast("⬇️ Descargando otra vez"); } };
+$("btnAgain").onclick = () => { if (lastPdf){ download(lastPdf, fileBase()+".pdf"); toast("⬇️ Descargando tu gafete"); } };
 $("btnClose").onclick = () => { $("ovDone").classList.remove("show"); if (yaRegistrado) bloquear(); };
 $("ovDone").onclick = e => { if (e.target.id === "ovDone"){ $("ovDone").classList.remove("show"); if (yaRegistrado) bloquear(); } };
 
