@@ -244,7 +244,8 @@
   .sug.occ{opacity:.55;cursor:not-allowed}
   .sug.occ small{color:#b45309;font-weight:800}
   .sgrid button.occ{background:#f4f1f2;color:#b5abae;text-decoration:line-through;border-style:dashed}
-  html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
+  html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+  .crop,.cam{overscroll-behavior:contain}
   .ftips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
   @media(max-width:420px){.ftips{grid-template-columns:1fr}}
   .ftips div{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:10px;padding:9px 11px;font-size:12.5px;color:#4a3d40;line-height:1.3}
@@ -902,6 +903,29 @@ $("fileCam").onchange = async e => {
   } catch(err){ const url = URL.createObjectURL(f), img = new Image(); img.onload = () => setPhoto(img, url); img.src = url; }
 };
 
+// ================== FONDO FIJO MIENTRAS HAY CÁMARA O RECORTE ==================
+// En iPhone, arrastrar dentro de la cámara/recorte movía la página de atrás y luego los botones no respondían.
+let fondoY = 0, fondoFijo = false;
+function bloquearFondo(on){
+  if (on && !fondoFijo){
+    fondoY = window.scrollY; fondoFijo = true;
+    Object.assign(document.body.style, { position:"fixed", top:(-fondoY) + "px", left:"0", right:"0", width:"100%", overflow:"hidden" });
+  } else if (!on && fondoFijo){
+    fondoFijo = false;
+    Object.assign(document.body.style, { position:"", top:"", left:"", right:"", width:"", overflow:"" });
+    window.scrollTo(0, fondoY);
+  }
+}
+const capaAbierta = () => $("cam").classList.contains("show") || $("crop").classList.contains("show");
+document.addEventListener("touchmove", e => {
+  if (capaAbierta() && !e.target.closest('input[type="range"]')) e.preventDefault();
+}, { passive:false });
+document.addEventListener("gesturestart", e => e.preventDefault(), { passive:false });
+document.addEventListener("gesturechange", e => e.preventDefault(), { passive:false });
+// Si algo falla, que se vea el aviso (para poder reportarlo)
+window.addEventListener("error", e => { try { toast("⚠️ " + (e.message || "Error")); } catch(x){} });
+window.addEventListener("unhandledrejection", e => { try { toast("⚠️ " + ((e.reason && e.reason.message) || "Error")); } catch(x){} });
+
 // ================== CÁMARA EN VIVO ==================
 let stream = null, facing = "user", camTimer = null, capUrl = null, counting = false;
 const camVid = $("camVid");
@@ -921,7 +945,7 @@ $("btnIne").onclick = () => { facing = "environment"; modoCam("ine"); abrirCam()
 async function abrirCam(){
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ if (camMode === "ine") $("fileIne").click(); else $("fileCam").click(); return; }
   $("cam").classList.add("show"); $("camRev").classList.remove("show"); $("camErr").classList.remove("show");
-  document.body.style.overflow = "hidden";
+  bloquearFondo(true);
   try {
     if (stream) stream.getTracks().forEach(t => t.stop());
     stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode: facing, width:{ ideal:1280 }, height:{ ideal:1280 } }, audio:false });
@@ -938,7 +962,7 @@ async function abrirCam(){
 function cerrarCam(){
   clearInterval(camTimer); window.removeEventListener("deviceorientation", onTilt);
   if (stream){ stream.getTracks().forEach(t => t.stop()); stream = null; }
-  $("cam").classList.remove("show"); document.body.style.overflow = ""; counting = false; $("camCount").textContent = "";
+  $("cam").classList.remove("show"); bloquearFondo(false); counting = false; $("camCount").textContent = "";
 }
 $("btnCam").onclick = () => { facing = "user"; modoCam("foto"); abrirCam(); };
 $("camClose").onclick = cerrarCam;
@@ -1050,7 +1074,7 @@ function abrirRecorte(src, box){
   const url = src.toDataURL("image/jpeg", 0.9);
   $("cropImg").onload = () => { colocarPuntos(); };
   $("cropImg").src = url; $("loupe").style.backgroundImage = `url(${url})`;
-  $("cropMsg").textContent = ""; $("crop").classList.add("show"); document.body.style.overflow = "hidden";
+  $("cropMsg").textContent = ""; $("crop").classList.add("show"); bloquearFondo(true);
   tocados = [false, false, false, false]; marcarTocados();
   $("cropRev").classList.remove("show"); $("cropTip").classList.add("show");
 }
@@ -1125,10 +1149,10 @@ function enderezar(src, pts){
 let cropUrl = null;
 $("revYes").onclick = () => {
   const img = new Image();
-  img.onload = () => { setIne(img, cropUrl); $("cropRev").classList.remove("show"); $("crop").classList.remove("show"); document.body.style.overflow = ""; };
+  img.onload = () => { setIne(img, cropUrl); $("cropRev").classList.remove("show"); $("crop").classList.remove("show"); bloquearFondo(false); };
   img.src = cropUrl;
 };
-$("cropAgain").onclick = () => { $("crop").classList.remove("show"); document.body.style.overflow = ""; facing = "environment"; modoCam("ine"); abrirCam(); };
+$("cropAgain").onclick = () => { $("crop").classList.remove("show"); bloquearFondo(false); facing = "environment"; modoCam("ine"); abrirCam(); };
 $("cropOk").onclick = () => {
   const P = cropPts.map(([x, y]) => [x * cropSrc.width, y * cropSrc.height]), d = (a, b) => Math.hypot(a[0]-b[0], a[1]-b[1]);
   const ancho = (d(P[0], P[1]) + d(P[3], P[2])) / 2, alto = (d(P[0], P[3]) + d(P[1], P[2])) / 2, ratio = ancho / alto;
