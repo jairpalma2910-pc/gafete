@@ -585,8 +585,20 @@ async function detalle(curp){
     b += `<button class="btn btn-sec" id="dVer" type="button">Ver gafete</button>` + (i.reg.ine ? `<button class="btn btn-sec" id="dIne" type="button">Ver INE</button>` : `<button class="btn btn-sec" type="button" disabled>Sin INE</button>`) + `<button class="btn btn-main full" id="dPdf" type="button">Descargar PDF</button>`;
     if (me.rol === "ADMIN") b += `<button class="btn btn-danger full" id="dDel" type="button">Borrar registro (para que lo haga de nuevo)</button>`;
   } else if (i.tel) b += `<a class="btn btn-main full" href="https://wa.me/52${esc(String(i.tel).replace(/\D/g,"").slice(-10))}?text=${encodeURIComponent("Hola, te recuerdo hacer tu gafete de COT en: " + location.href.replace(/admin\.html.*$/,""))}" target="_blank" rel="noopener">Enviar recordatorio por WhatsApp</a>`;
+  if (me.rol === "ADMIN" && i.est !== "o") b += `<button class="btn btn-danger full" id="dBase" type="button">Eliminar de la base</button>`;
   b += `<button class="btn btn-sec full" type="button" onclick="document.getElementById('ovDet').classList.remove('show')">Cerrar</button>`;
   $("dBtns").innerHTML = b; $("ovDet").classList.add("show");
+  if ($("dBase")) $("dBase").onclick = async () => {
+    const conReg = !!i.reg;
+    const txt = conReg
+      ? `¿Eliminar a ${nom} de la base?\n\nTambién se borrará su gafete ya hecho (foto, INE y gafete se van a la papelera de Drive) y ya no podrá entrar con su CURP.`
+      : `¿Eliminar a ${nom} de la base?\n\nYa no podrá entrar con su CURP para hacer su gafete.`;
+    if (!confirm(txt)) return;
+    busy($("dBase"), true, "Eliminando...");
+    try { const r = await api({ action:"borrarBase", curp, tambienRegistro: conReg }); if (!r.ok) throw new Error(r.error); toast("Eliminado de la base"); $("ovDet").classList.remove("show"); cargar(); }
+    catch(e){ if (e.message !== "sesion") toast(e.message); }
+    busy($("dBase"), false);
+  };
   if (i.reg){
     $("dVer").onclick = async () => { busy($("dVer"), true, "Cargando..."); try { const g = await archivo(curp, "gafete"); $("dGaf").src = "data:image/jpeg;base64," + g; $("dGaf").style.display = "block"; } catch(e){ toast(e.message); } busy($("dVer"), false); };
     if ($("dIne")) $("dIne").onclick = async () => { busy($("dIne"), true, "Cargando..."); try { const g = await archivo(curp, "ine"); $("dGaf").src = "data:image/jpeg;base64," + g; $("dGaf").style.display = "block"; } catch(e){ toast(e.message); } busy($("dIne"), false); };
