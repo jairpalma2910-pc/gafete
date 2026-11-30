@@ -219,6 +219,23 @@
   .auth .help2 a{color:#7a1f30;font-weight:600;text-decoration:none}
   .auth-foot{margin-top:46px;padding-top:18px;border-top:1px solid #f0eaec;font-size:11.5px;color:#a3979a;text-align:center;letter-spacing:.2px}
   .auth .row{margin-bottom:16px}
+  .sugBox{border:2px solid #9fd8b9;background:linear-gradient(135deg,#effaf3,#e3f6ea);border-radius:14px;padding:14px;margin-bottom:6px;animation:pop .4s;transition:.3s}
+  .sugBox .sbTag{font-size:12px;font-weight:800;color:#1f7a4a;text-transform:uppercase;letter-spacing:.5px;display:flex;align-items:center;gap:6px}
+  .sugBox .dot{width:18px;height:18px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:11px}
+  .sugBox .sbRow{display:flex;align-items:center;gap:12px;margin-top:8px}
+  .sugBox .sbNum{font-size:34px;font-weight:800;color:var(--ok);line-height:1}
+  .sugBox .sbDet{flex:1;font-size:13px;font-weight:600;color:#3c6b52;line-height:1.35}
+  .sugBox .sbUse{display:none;border:none;background:var(--ok);color:#fff;font-family:inherit;font-weight:800;font-size:13px;padding:9px 14px;border-radius:10px;cursor:pointer}
+  .sugBox.off{border-color:#e2dcde;background:#faf8f9}
+  .sugBox.off .sbTag{color:var(--muted)} .sugBox.off .dot{background:#b9aeb1} .sugBox.off .sbNum{color:#8a7d80;font-size:26px} .sugBox.off .sbDet{color:var(--muted)}
+  .sugBox.off .sbUse{display:block}
+  .sugBox.sel{box-shadow:0 0 0 4px rgba(31,157,92,.12)}
+  .notMine{display:block;margin:2px 0 10px;color:var(--muted)}
+  .occWarn{display:none;background:#fff4e5;border:1px solid #f3d29c;color:#8a5a00;border-radius:12px;padding:11px 13px;font-size:13.5px;font-weight:600;margin:4px 0 8px;line-height:1.4}
+  .occWarn.show{display:block;animation:fadeIn .25s}
+  .sug.occ{opacity:.55;cursor:not-allowed}
+  .sug.occ small{color:#b45309;font-weight:800}
+  .sgrid button.occ{background:#f4f1f2;color:#b5abae;text-decoration:line-through;border-style:dashed}
   .toast{position:fixed;left:50%;top:16px;transform:translate(-50%,calc(-100% - 40px));background:var(--txt);color:#fff;padding:12px 18px;border-radius:30px;font-size:14px;font-weight:700;z-index:80;transition:transform .4s cubic-bezier(.2,1.3,.4,1);box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:92vw;text-align:center}
   .toast.show{transform:translate(-50%,0)}
   .confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:70;pointer-events:none;border-radius:2px;animation:fall linear forwards}
@@ -267,7 +284,13 @@
     <!-- 2. Sección -->
     <section class="card" id="cardSecc" style="margin-top:16px">
       <h2><span class="num" id="n2">2</span> Tu distrito y sección</h2>
-      <p class="sub">Elige tu distrito federal y busca la sección que te toca.</p>
+      <p class="sub" id="seccSub">Elige tu distrito federal y busca la sección que te toca.</p>
+      <div class="sugBox" id="sugBox" style="display:none">
+        <div class="sbTag"><span class="dot">✓</span> Sección sugerida para ti</div>
+        <div class="sbRow"><div class="sbNum" id="sbNum"></div><div class="sbDet" id="sbDet"></div><button class="sbUse" id="sbUse" type="button">Usar esta</button></div>
+      </div>
+      <button class="linkbtn notMine" id="notMine" type="button" style="display:none">Esta no es mi sección</button>
+      <div id="manual">
       <div class="dgrid" id="dgrid"></div>
       <div class="field sbox" id="fSecc">
         <label for="seccion">Sección electoral</label>
@@ -275,7 +298,9 @@
         <span class="tick">✓</span><div class="err"></div>
         <div class="sugs" id="sugs"></div>
       </div>
+      <div class="occWarn" id="occWarn"></div>
       <button class="linkbtn" id="verTodas" type="button">📋 Ver todas las secciones del distrito</button>
+      </div>
       <div class="chosen" id="chosen"><div class="big" id="chBig"></div><div class="det" id="chDet"></div></div>
     </section>
 
@@ -483,13 +508,42 @@ function selectDistrito(d, user){
   update();
   if (user && !seccion && $("seccion").value){ $("seccion").focus(); renderSugs(); }
 }
+let asignada = null, ocupadas = new Set();
+const ocupada = s => ocupadas.has(Number(s)) && !(asignada && Number(asignada.seccion) === Number(s));
+function avisoOcupada(s){
+  const w = $("occWarn");
+  if (s){ w.innerHTML = `⚠️ La sección <b>${s}</b> ya está ocupada por otro COT. Elige otra o comunícate con tu enlace de distrito.`; w.classList.add("show"); shake(w); }
+  else w.classList.remove("show");
+}
 function pickSeccion(s, custom){
-  seccion = s; seccionCustom = !!custom;
+  if (ocupada(s)){ avisoOcupada(s); $("sugs").classList.remove("show"); if ($("ovSecc").classList.contains("show")) toast(`La sección ${s} ya está ocupada`); return false; }
+  avisoOcupada(null);
+  seccion = s; seccionCustom = custom === undefined ? !SECC.has(Number(s)) : !!custom;
+  const sb = $("sugBox"); sb.classList.toggle("sel", !!(asignada && Number(asignada.seccion) === Number(s))); sb.classList.toggle("off", !(asignada && Number(asignada.seccion) === Number(s)));
   const info = SECC.get(s);
   if (info) selectDistrito(info.df, false);
   $("seccion").value = s; $("sugs").classList.remove("show");
   touched.seccion = true; vib(15); update();
+  return true;
 }
+function aplicarSugerencia(){
+  if (!asignada || !asignada.seccion){ $("sugBox").style.display = "none"; $("notMine").style.display = "none"; $("manual").style.display = ""; return; }
+  const info = SECC.get(Number(asignada.seccion)), d = Number(asignada.distrito) || (info && info.df);
+  $("sbNum").textContent = asignada.seccion;
+  $("sbDet").innerHTML = `${info ? info.mun : "Baja California"}<br>Distrito ${String(d).padStart(2,"0")}`;
+  $("sugBox").style.display = ""; $("notMine").style.display = ""; $("manual").style.display = "none";
+  $("seccSub").textContent = "Esta es la sección que tienes asignada. Si no es la tuya, cámbiala abajo.";
+  if (d) selectDistrito(d, false);
+  pickSeccion(Number(asignada.seccion), !info);
+}
+$("notMine").onclick = () => {
+  seccion = null; seccionCustom = false; $("seccion").value = ""; avisoOcupada(null);
+  $("sugBox").classList.add("off"); $("sugBox").classList.remove("sel");
+  $("manual").style.display = ""; $("notMine").style.display = "none";
+  $("seccSub").textContent = "Elige tu distrito y busca tu sección.";
+  update(); setTimeout(() => $("seccion").focus(), 150);
+};
+$("sbUse").onclick = () => { aplicarSugerencia(); toast("Sección sugerida seleccionada ✓"); };
 function renderSugs(){
   const q = $("seccion").value.replace(/\D/g,""), box = $("sugs");
   $("seccion").value = q;
@@ -499,7 +553,7 @@ function renderSugs(){
   let list = [];
   for (const [s, info] of SECC){ if (String(s).startsWith(q) && (!distrito || info.df === distrito)) list.push(s); }
   list.sort((a,b) => a-b); list = list.slice(0, 40);
-  let html = list.map(s => { const i = SECC.get(s); return `<div class="sug" data-s="${s}"><span>Sección ${s}</span><small>${i.mun} · Dtto ${String(i.df).padStart(2,"0")}</small></div>`; }).join("");
+  let html = list.map(s => { const i = SECC.get(s), o = ocupada(s); return `<div class="sug${o ? " occ" : ""}" data-s="${s}"><span>Sección ${s}</span><small>${o ? "Ocupada" : i.mun + " · Dtto " + String(i.df).padStart(2,"0")}</small></div>`; }).join("");
   if (!SECC.has(n) || (distrito && SECC.get(n).df !== distrito)){
     const other = SECC.get(n);
     if (other && distrito && other.df !== distrito)
@@ -532,10 +586,10 @@ $("verTodas").onclick = () => {
   $("sheetTitle").textContent = `Distrito ${String(distrito).padStart(2,"0")} · ${BY_DF[distrito].length} secciones`;
   const g = $("sgrid"); let html = "", mun = null;
   const byMun = {}; BY_DF[distrito].forEach(x => (byMun[x.mun] ||= []).push(x.s));
-  for (const m in byMun){ html += `<div class="mun">${m}</div>` + byMun[m].map(s => `<button type="button" data-s="${s}">${s}</button>`).join(""); }
+  for (const m in byMun){ html += `<div class="mun">${m}</div>` + byMun[m].map(s => `<button type="button" data-s="${s}"${ocupada(s) ? ' class="occ" title="Ocupada"' : ""}>${s}</button>`).join(""); }
   g.innerHTML = html; $("ovSecc").classList.add("show");
 };
-$("sgrid").onclick = e => { const b = e.target.closest("button"); if (!b) return; pickSeccion(+b.dataset.s); $("ovSecc").classList.remove("show"); toast(`Sección ${b.dataset.s} seleccionada ✓`); };
+$("sgrid").onclick = e => { const b = e.target.closest("button"); if (!b) return; if (!pickSeccion(+b.dataset.s)) return; $("ovSecc").classList.remove("show"); toast(`Sección ${b.dataset.s} seleccionada ✓`); };
 $("ovSecc").onclick = e => { if (e.target.id === "ovSecc") $("ovSecc").classList.remove("show"); };
 function validateSecc(){
   const ok = !!(seccion && distrito);
@@ -552,6 +606,7 @@ function validateSecc(){
     $("chBig").textContent = seccion;
     $("chDet").innerHTML = `Sección ${seccion}<br>${info ? info.mun : "Sección nueva"} · Distrito ${String(distrito).padStart(2,"0")}`;
     if (!ch.classList.contains("show")) ch.classList.add("show");
+    if ($("sugBox").style.display !== "none" && $("sugBox").classList.contains("sel")) ch.classList.remove("show");
   } else ch.classList.remove("show");
   return ok;
 }
@@ -796,6 +851,8 @@ $("curpGo").onclick = async () => {
     else if (!r.permitido){ shake($("curpInp")); gmsg("Tu CURP no aparece en la lista de COT. Revisa que esté bien escrita o comunícate con tu enlace de distrito.", "err"); }
     else {
       curp = v; save(); showCurp();
+      asignada = r.asignada || null; ocupadas = new Set(r.ocupadas || []);
+      seccion = null; $("seccion").value = ""; aplicarSugerencia();
       if (r.registrado){ gmsg("👋 Ya tienes un gafete registrado. Si lo haces otra vez, se actualizará con tus datos nuevos.", "info"); setTimeout(entrar, 2200); }
       else entrar();
     }
@@ -818,7 +875,7 @@ async function guardarRegistro(){
     const {nombres, apellidos} = fullName();
     const r = await api({ action:"registrar", curp, nombres, apellidos, distrito, seccion,
       gafete: canvas.toDataURL("image/jpeg", 0.88).split(",")[1], foto: ph.toDataURL("image/jpeg", 0.88).split(",")[1] });
-    if (!r.ok) throw new Error(r.error || "Error");
+    if (!r.ok){ if (r.ocupada){ st.className = "saveSt bad"; st.innerHTML = "⚠️ " + r.error; guardando = false; return; } throw new Error(r.error || "Error"); }
     st.className = "saveSt ok"; st.innerHTML = r.actualizado ? "✅ Registro actualizado" : "✅ Registro guardado";
   } catch(e){
     st.className = "saveSt bad"; st.innerHTML = '⚠️ No se pudo guardar tu registro <button type="button" id="retry">Reintentar</button>';
@@ -837,7 +894,17 @@ async function guardarRegistro(){
     if (d.s){ seccion = d.s; seccionCustom = !!d.c; $("seccion").value = d.s; }
   } catch(e){}
 })();
-if (API_URL){ showCurp(); if (!curp) $("gate").classList.remove("hide"); }
+if (API_URL){
+  showCurp();
+  if (!curp) $("gate").classList.remove("hide");
+  else api({ action:"checkCurp", curp }).then(r => {
+    if (!r.ok) return;
+    asignada = r.asignada || null; ocupadas = new Set(r.ocupadas || []);
+    if (!seccion) aplicarSugerencia();
+    else if (asignada && Number(asignada.seccion) === Number(seccion)){ $("sugBox").style.display = ""; aplicarSugerencia(); }
+    else if (asignada){ const prev = seccion, pc = seccionCustom; aplicarSugerencia(); $("notMine").onclick(); pickSeccion(prev, pc); }
+  }).catch(() => {});
+}
 Promise.all([new Promise(r => { front.onload = r; front.src = FRONT_SRC; }), new Promise(r => { back.onload = r; back.src = BACK_SRC; })]).then(() => {
   update();
   if (document.fonts){ document.fonts.load('800 40px Montserrat').then(update).catch(()=>{}); document.fonts.ready.then(update); }
