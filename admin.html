@@ -581,13 +581,14 @@ async function detalle(curp){
   $("dGaf").style.display = "none"; $("dGaf").removeAttribute("src");
   let b = "";
   if (i.reg){
-    b += `<button class="btn btn-sec" id="dVer" type="button">Ver gafete</button><button class="btn btn-main" id="dPdf" type="button">Descargar PDF</button>`;
+    b += `<button class="btn btn-sec" id="dVer" type="button">Ver gafete</button>` + (i.reg.ine ? `<button class="btn btn-sec" id="dIne" type="button">Ver INE</button>` : `<button class="btn btn-sec" type="button" disabled>Sin INE</button>`) + `<button class="btn btn-main full" id="dPdf" type="button">Descargar PDF</button>`;
     if (me.rol === "ADMIN") b += `<button class="btn btn-danger full" id="dDel" type="button">Borrar registro (para que lo haga de nuevo)</button>`;
   } else if (i.tel) b += `<a class="btn btn-main full" href="https://wa.me/52${esc(String(i.tel).replace(/\D/g,"").slice(-10))}?text=${encodeURIComponent("Hola, te recuerdo hacer tu gafete de COT en: " + location.href.replace(/admin\.html.*$/,""))}" target="_blank" rel="noopener">Enviar recordatorio por WhatsApp</a>`;
   b += `<button class="btn btn-sec full" type="button" onclick="document.getElementById('ovDet').classList.remove('show')">Cerrar</button>`;
   $("dBtns").innerHTML = b; $("ovDet").classList.add("show");
   if (i.reg){
     $("dVer").onclick = async () => { busy($("dVer"), true, "Cargando..."); try { const g = await archivo(curp, "gafete"); $("dGaf").src = "data:image/jpeg;base64," + g; $("dGaf").style.display = "block"; } catch(e){ toast(e.message); } busy($("dVer"), false); };
+    if ($("dIne")) $("dIne").onclick = async () => { busy($("dIne"), true, "Cargando..."); try { const g = await archivo(curp, "ine"); $("dGaf").src = "data:image/jpeg;base64," + g; $("dGaf").style.display = "block"; } catch(e){ toast(e.message); } busy($("dIne"), false); };
     $("dPdf").onclick = async () => { busy($("dPdf"), true, "Generando..."); try { await pdfDe([i]); } catch(e){ toast(e.message); } busy($("dPdf"), false); };
     if ($("dDel")) $("dDel").onclick = async () => {
       if (!confirm(`¿Borrar el registro de ${nom}?\n\nSu gafete y su foto se mandan a la papelera de Drive y podrá entrar con su CURP para hacer su gafete de nuevo.`)) return;
@@ -610,50 +611,69 @@ const TW = 874, TH = 1296;
 let backBytes = null;
 function b64Bytes(b){ const s = atob(b), a = new Uint8Array(s.length); for (let i=0;i<s.length;i++) a[i] = s.charCodeAt(i); return a; }
 function jpegSize(a){ let i = 2; while (i < a.length){ if (a[i] !== 0xFF){ i++; continue; } const m = a[i+1], L = (a[i+2]<<8)|a[i+3]; if (m >= 0xC0 && m <= 0xC3) return { h:(a[i+5]<<8)|a[i+6], w:(a[i+7]<<8)|a[i+8] }; i += 2 + L; } return { w:1748, h:2592 }; }
-function buildPdf(fronts, back){
+function buildPdf(pages){
+  // pages: [{f: bytesFrente, b: bytesReverso}] — una hoja carta horizontal por persona
   const enc = new TextEncoder(), PW = 792, PH = 612, k = 0.396;
   const w = TW*k, h = TH*k, mX = 60*k, mY = 128*k, fx = mX, bx = PW - mX - w, y = PH - mY - h;
   const parts = [], offs = []; let len = 0;
   const push = x => { const b = typeof x === "string" ? enc.encode(x) : x; parts.push(b); len += b.length; };
   const obj = (n, f) => { offs[n] = len; push(`${n} 0 obj\n`); f(); push("\nendobj\n"); };
   const img = (n, bytes) => { const s = jpegSize(bytes); obj(n, () => { push(`<< /Type /XObject /Subtype /Image /Width ${s.w} /Height ${s.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bytes.length} >>\nstream\n`); push(bytes); push("\nendstream"); }); };
-  const N = fronts.length, BACK = 3, firstPage = 4; // 1 catálogo, 2 páginas, 3 reverso; luego por página: página, contenido, imagen
+  const N = pages.length, first = 3, per = 4;
   push("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
   obj(1, () => push("<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /PrintScaling /None >> >>"));
-  obj(2, () => push(`<< /Type /Pages /Kids [${fronts.map((_,i) => `${firstPage + i*3} 0 R`).join(" ")}] /Count ${N} >>`));
-  img(BACK, back);
+  obj(2, () => push(`<< /Type /Pages /Kids [${pages.map((_,i) => `${first + i*per} 0 R`).join(" ")}] /Count ${N} >>`));
   const content = `q 0.5 w 0.55 0.55 0.55 RG [4 3] 0 d ${PW/2} 0 m ${PW/2} ${PH} l S Q\nq ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${fx.toFixed(2)} ${y.toFixed(2)} cm /F Do Q\nq ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${bx.toFixed(2)} ${y.toFixed(2)} cm /B Do Q\n`;
-  fronts.forEach((f, i) => {
-    const p = firstPage + i*3;
-    obj(p, () => push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /F ${p+2} 0 R /B ${BACK} 0 R >> >> /Contents ${p+1} 0 R >>`));
+  pages.forEach((pg, i) => {
+    const p = first + i*per;
+    obj(p, () => push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /F ${p+2} 0 R /B ${p+3} 0 R >> >> /Contents ${p+1} 0 R >>`));
     obj(p+1, () => { push(`<< /Length ${enc.encode(content).length} >>\nstream\n`); push(content); push("\nendstream"); });
-    img(p+2, f);
+    img(p+2, pg.f); img(p+3, pg.b);
   });
-  const total = firstPage + N*3, xref = len;
+  const total = first + N*per, xref = len;
   let x = `xref\n0 ${total}\n0000000000 65535 f \n`;
   for (let i=1;i<total;i++) x += String(offs[i]).padStart(10,"0") + " 00000 n \n";
   push(x + `trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
   return new Blob(parts, { type:"application/pdf" });
 }
+let backImgEl = null;
+async function plantillaReverso(){ if (backImgEl) return backImgEl; const im = new Image(); await new Promise(r => { im.onload = r; im.src = BACK_SRC; }); backImgEl = im; return im; }
 async function getBack(){
   if (backBytes) return backBytes;
-  const im = new Image(); await new Promise(r => { im.onload = r; im.src = BACK_SRC; });
-  const c = document.createElement("canvas"); c.width = TW*2; c.height = TH*2; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+  const im = await plantillaReverso(), c = document.createElement("canvas"); c.width = TW*2; c.height = TH*2; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
   backBytes = b64Bytes(c.toDataURL("image/jpeg", 0.9).split(",")[1]); return backBytes;
+}
+// Reverso con la INE (mismo acomodo que en la app)
+async function reversoCon(ineB64){
+  const bk = await plantillaReverso(), ine = new Image(); await new Promise((r, e) => { ine.onload = r; ine.onerror = e; ine.src = "data:image/jpeg;base64," + ineB64; });
+  const c = document.createElement("canvas"); c.width = TW*2; c.height = TH*2; const g = c.getContext("2d"); g.setTransform(2,0,0,2,0,0);
+  g.drawImage(bk, 0, 0, TW, TH); g.fillStyle = "#fff"; g.fillRect(40, 505, 794, 300);
+  const b = { x:67, y:415, w:740, h:467 }, r = 18;
+  g.save(); g.beginPath(); g.moveTo(b.x+r,b.y); g.arcTo(b.x+b.w,b.y,b.x+b.w,b.y+b.h,r); g.arcTo(b.x+b.w,b.y+b.h,b.x,b.y+b.h,r); g.arcTo(b.x,b.y+b.h,b.x,b.y,r); g.arcTo(b.x,b.y,b.x+b.w,b.y,r); g.closePath();
+  g.shadowColor = "rgba(0,0,0,.25)"; g.shadowBlur = 14; g.shadowOffsetY = 4; g.fillStyle = "#fff"; g.fill(); g.shadowColor = "transparent"; g.clip();
+  const ir = ine.width / ine.height, br = b.w / b.h; let sw = ine.width, sh = ine.height, sx = 0, sy = 0;
+  if (ir > br){ sw = ine.height * br; sx = (ine.width - sw)/2; } else { sh = ine.width / br; sy = (ine.height - sh)/2; }
+  g.drawImage(ine, sx, sy, sw, sh, b.x, b.y, b.w, b.h); g.restore(); g.lineWidth = 2; g.strokeStyle = "#d9d1d3"; g.stroke();
+  return b64Bytes(c.toDataURL("image/jpeg", 0.9).split(",")[1]);
 }
 const limpio = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]+/g,"_");
 function bajar(blob, name){ const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); }
 async function pdfDe(lista, onProg){
-  const back = await getBack(), fronts = [];
+  const pages = [];
   for (let n = 0; n < lista.length; n++){
     if (pdfDe.cancel) break;
-    try { fronts.push(b64Bytes(await archivo(lista[n].curp, "gafete"))); } catch(e){}
+    try {
+      const f = b64Bytes(await archivo(lista[n].curp, "gafete"));
+      let b = null;
+      if (lista[n].reg.ine){ try { b = await reversoCon(await archivo(lista[n].curp, "ine")); } catch(e){} }
+      pages.push({ f, b: b || await getBack() });
+    } catch(e){}
     onProg && onProg(n + 1, lista.length);
   }
-  if (!fronts.length) throw new Error("No se pudo descargar ningún gafete");
+  if (!pages.length) throw new Error("No se pudo descargar ningún gafete");
   const i = lista[0];
-  bajar(buildPdf(fronts, back), lista.length === 1 ? `gafete_COT_${limpio(i.reg.nombres + "_" + i.reg.apellidos)}.pdf` : `gafetes_COT_${fronts.length}.pdf`);
-  return fronts.length;
+  bajar(buildPdf(pages), lista.length === 1 ? `gafete_COT_${limpio(i.reg.nombres + "_" + i.reg.apellidos)}.pdf` : `gafetes_COT_${pages.length}.pdf`);
+  return pages.length;
 }
 $("bBulk").onclick = () => {
   const list = (pintarLista.actual || []).filter(i => i.reg);

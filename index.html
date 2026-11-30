@@ -366,8 +366,8 @@
   <button type="button" class="exitBtn" id="exitBtn" style="display:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg> Salir</button>
   <h1>Mi gafete COT</h1>
   <p>Llena tus datos, elige tu sección, tómate la foto y descarga tu gafete listo para imprimir.</p>
-  <div class="steps"><div class="step" id="st1"><i></i></div><div class="step" id="st2"><i></i></div><div class="step" id="st3"><i></i></div></div>
-  <div class="steplabel" id="stepLabel">Paso 1 de 3 · Tus datos</div>
+  <div class="steps"><div class="step" id="st1"><i></i></div><div class="step" id="st2"><i></i></div><div class="step" id="st3"><i></i></div><div class="step" id="st4"><i></i></div></div>
+  <div class="steplabel" id="stepLabel">Paso 1 de 4 · Tus datos</div>
   <div class="curpChip" id="curpChip" style="display:none">CURP: <span id="curpTxt"></span> </div>
 </header>
 
@@ -433,7 +433,20 @@
       </div>
       <button class="btn btn-main pulse camBtn" id="btnCam" type="button"><span class="ico">📸</span> <span id="camTxt">Tomar mi foto</span></button>
       <input type="file" id="fileCam" accept="image/*" capture="user">
+      <input type="file" id="fileIne" accept="image/*" capture="environment">
       <div class="photoOk" id="photoOk"><img id="thumb" alt=""><div><b>✓ ¡Foto lista!</b><span>Arrástrala en el gafete para acomodarla.</span></div></div>
+    </section>
+
+    <!-- 4. INE -->
+    <section class="card" id="cardIne" style="margin-top:16px">
+      <h2><span class="num" id="n4">4</span> Foto de tu INE</h2>
+      <p class="sub">El frente de tu credencial para votar. Va en la parte de atrás de tu gafete.</p>
+      <div class="ftips">
+        <div><span>🪪</span><p><b>Solo el frente</b> de tu INE, completa dentro del recuadro</p></div>
+        <div><span>✨</span><p><b>Sin reflejos</b>: sobre una mesa, con buena luz</p></div>
+      </div>
+      <button class="btn btn-main camBtn" id="btnIne" type="button"><span class="ico">🪪</span> <span id="ineTxt">Tomar foto de mi INE</span></button>
+      <div class="photoOk" id="ineOk"><img id="ineThumb" alt="" style="width:86px;object-fit:cover"><div><b>✓ ¡INE lista!</b><span>Revísala en el reverso de la vista previa.</span></div></div>
     </section>
   </div>
 
@@ -516,12 +529,12 @@
 <div class="cam" id="cam">
   <div class="camTop">
     <button type="button" class="cbtn" id="camClose" aria-label="Cerrar">✕</button>
-    <span>Tómate tu foto</span>
+    <span id="camTitle">Tómate tu foto</span>
     <button type="button" class="cbtn" id="camFlip" aria-label="Cambiar cámara">⟲</button>
   </div>
   <div class="camView" id="camView">
     <video id="camVid" playsinline muted autoplay></video>
-    <svg class="mask" viewBox="0 0 100 100" preserveAspectRatio="none"><defs><mask id="hole"><rect width="100" height="100" fill="#fff"/><ellipse cx="50" cy="44" rx="25" ry="32" fill="#000"/></mask></defs><rect width="100" height="100" fill="rgba(0,0,0,.45)" mask="url(#hole)"/><ellipse id="ring" cx="50" cy="44" rx="25" ry="32" fill="none" stroke="#fff" stroke-width=".8" stroke-dasharray="2 1.5"/><line x1="50" y1="80" x2="50" y2="100" stroke="rgba(255,255,255,.35)" stroke-width=".4"/></svg>
+    <svg class="mask" id="camMask" viewBox="0 0 100 100" preserveAspectRatio="none"><defs><mask id="hole"><rect width="100" height="100" fill="#fff"/><ellipse cx="50" cy="44" rx="25" ry="32" fill="#000"/></mask></defs><rect width="100" height="100" fill="rgba(0,0,0,.45)" mask="url(#hole)"/><ellipse id="ring" cx="50" cy="44" rx="25" ry="32" fill="none" stroke="#fff" stroke-width=".8" stroke-dasharray="2 1.5"/><line x1="50" y1="80" x2="50" y2="100" stroke="rgba(255,255,255,.35)" stroke-width=".4"/></svg>
     <div class="camHint" id="camHint">Acomoda tu cara dentro del óvalo</div>
     <div class="camCount" id="camCount"></div>
     <div class="flash" id="flash"></div>
@@ -533,7 +546,7 @@
   </div>
   <div class="camBot"><button type="button" class="shutter" id="camShot" aria-label="Tomar foto"><span></span></button></div>
   <div class="camRev" id="camRev">
-    <p>¿Así quedó bien?</p>
+    <p id="revTxt">¿Así quedó bien?</p>
     <img id="camImg" alt="Tu foto">
     <div class="revBtns"><button type="button" class="btn btn-sec" id="camAgain">Repetir</button><button type="button" class="btn btn-main" id="camUse">Usar esta foto</button></div>
   </div>
@@ -614,7 +627,7 @@ const ctx = canvas.getContext("2d");
 const front = new Image(), back = new Image();
 $("backImg").src = BACK_SRC;
 
-let photo = null, zoom = 1, offX = 0, offY = 0;
+let photo = null, ine = null, zoom = 1, offX = 0, offY = 0;
 let distrito = null, seccion = null, seccionCustom = false;
 let lastPdf = null;
 
@@ -821,8 +834,21 @@ $("fileCam").onchange = async e => {
 // ================== CÁMARA EN VIVO ==================
 let stream = null, facing = "user", camTimer = null, capUrl = null, counting = false;
 const camVid = $("camVid");
+let camMode = "foto";
+const MASK_FOTO = $("camMask").innerHTML;
+const MASK_INE = '<defs><mask id="hole2"><rect width="100" height="100" fill="#fff"/><rect x="5" y="21.65" width="90" height="56.7" rx="3" fill="#000"/></mask></defs><rect width="100" height="100" fill="rgba(0,0,0,.5)" mask="url(#hole2)"/><rect id="ring" x="5" y="21.65" width="90" height="56.7" rx="3" fill="none" stroke="#fff" stroke-width=".8" stroke-dasharray="2 1.5"/>';
+function modoCam(m){
+  camMode = m;
+  $("camMask").innerHTML = m === "ine" ? MASK_INE : MASK_FOTO;
+  $("camTitle").textContent = m === "ine" ? "Foto de tu INE (frente)" : "Tómate tu foto";
+  $("revTxt").textContent = m === "ine" ? "¿Se lee bien tu INE?" : "¿Así quedó bien?";
+  $("ckNivel").style.display = m === "ine" ? "none" : "";
+  document.querySelector(".camChecks .ck:last-child span").textContent = m === "ine" ? "Sin reflejos" : "Camisa blanca de preferencia";
+  $("camImg").style.aspectRatio = m === "ine" ? "1.586/1" : "1/1";
+}
+$("btnIne").onclick = () => { facing = "environment"; modoCam("ine"); abrirCam(); };
 async function abrirCam(){
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ $("fileCam").click(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ if (camMode === "ine") $("fileIne").click(); else $("fileCam").click(); return; }
   $("cam").classList.add("show"); $("camRev").classList.remove("show"); $("camErr").classList.remove("show");
   document.body.style.overflow = "hidden";
   try {
@@ -835,7 +861,7 @@ async function abrirCam(){
   } catch(err){
     $("camErr").innerHTML = `<div style="font-size:44px">📷</div><b>No pudimos abrir la cámara</b><span>Toca <b>Permitir</b> cuando el navegador pregunte por la cámara. Si ya lo negaste, entra a la configuración del navegador → Permisos del sitio → Cámara → Permitir.</span><button class="btn btn-main" type="button" id="camRetry">Intentar de nuevo</button><button class="btn btn-sec" type="button" id="camNative">Usar la cámara del teléfono</button>`;
     $("camErr").classList.add("show");
-    $("camRetry").onclick = abrirCam; $("camNative").onclick = () => { cerrarCam(); $("fileCam").click(); };
+    $("camRetry").onclick = abrirCam; $("camNative").onclick = () => { cerrarCam(); if (camMode === "ine") $("fileIne").click(); else $("fileCam").click(); };
   }
 }
 function cerrarCam(){
@@ -843,7 +869,7 @@ function cerrarCam(){
   if (stream){ stream.getTracks().forEach(t => t.stop()); stream = null; }
   $("cam").classList.remove("show"); document.body.style.overflow = ""; counting = false; $("camCount").textContent = "";
 }
-$("btnCam").onclick = abrirCam;
+$("btnCam").onclick = () => { facing = "user"; modoCam("foto"); abrirCam(); };
 $("camClose").onclick = cerrarCam;
 $("camFlip").onclick = () => { facing = facing === "user" ? "environment" : "user"; abrirCam(); };
 
@@ -856,14 +882,24 @@ function revisarLuz(){
   if (!camVid.videoWidth || $("camRev").classList.contains("show")) return;
   const v = camVid, side = Math.min(v.videoWidth, v.videoHeight);
   pctx.drawImage(v, (v.videoWidth - side)/2, (v.videoHeight - side)/2, side, side, 0, 0, 48, 48);
-  const d = pctx.getImageData(0, 0, 48, 48).data; let fin = 0, nin = 0, fout = 0, nout = 0;
+  const d = pctx.getImageData(0, 0, 48, 48).data; let fin = 0, nin = 0, fout = 0, nout = 0, sat = 0;
   for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++){
     const i = (y*48 + x)*4, L = 0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2];
-    const dx = (x/48 - .5)/.25, dy = (y/48 - .44)/.32;
-    if (dx*dx + dy*dy <= 1){ fin += L; nin++; } else { fout += L; nout++; }
+    let dentro;
+    if (camMode === "ine") dentro = x/48 > .05 && x/48 < .95 && y/48 > .2165 && y/48 < .7835;
+    else { const dx = (x/48 - .5)/.25, dy = (y/48 - .44)/.32; dentro = dx*dx + dy*dy <= 1; }
+    if (dentro){ fin += L; nin++; if (L > 248) sat++; } else { fout += L; nout++; }
   }
   const cara = fin/nin, fondo = fout/nout;
   let hint, cls;
+  if (camMode === "ine"){
+    if (cara < 70){ hint = "💡 Falta luz: busca un lugar más iluminado"; cls = "bad"; setCk("ckLuz","bad","Falta luz"); luzOk = false; }
+    else if (sat / nin > .06){ hint = "✨ Hay reflejo: inclina un poco la INE"; cls = "bad"; setCk("ckLuz","warn","Reflejo"); luzOk = false; }
+    else { luzOk = true; setCk("ckLuz","ok","Buena luz"); hint = "✓ Que se vea completa y se lea, y toma la foto"; cls = "good"; }
+    if (!counting){ $("camHint").textContent = hint; $("camHint").className = "camHint " + cls; }
+    $("ring").setAttribute("stroke", luzOk ? "#2ecc71" : "#fff");
+    return;
+  }
   if (cara < 70){ hint = "💡 Falta luz: busca un lugar más iluminado"; cls = "bad"; setCk("ckLuz","bad","Falta luz"); luzOk = false; }
   else if (fondo - cara > 45){ hint = "🔆 Estás a contraluz: ponte de frente a la luz"; cls = "bad"; setCk("ckLuz","warn","Contraluz"); luzOk = false; }
   else if (cara > 225){ hint = "Demasiada luz, aléjate un poco de la luz"; cls = "bad"; setCk("ckLuz","warn","Mucha luz"); luzOk = false; }
@@ -872,7 +908,7 @@ function revisarLuz(){
   $("ring").setAttribute("stroke", luzOk && nivelOk ? "#2ecc71" : "#fff");
 }
 function onTilt(e){
-  if (e.beta == null) return;
+  if (e.beta == null || camMode === "ine") return;
   const inclinado = Math.abs(e.gamma || 0) > 12 || e.beta < 55 || e.beta > 115;
   nivelOk = !inclinado; setCk("ckNivel", inclinado ? "warn" : "ok", inclinado ? "Endereza el teléfono" : "Teléfono derecho");
 }
@@ -889,6 +925,15 @@ $("camShot").onclick = () => {
 };
 function capturar(){
   const v = camVid, side = Math.min(v.videoWidth, v.videoHeight), c = document.createElement("canvas");
+  if (camMode === "ine"){
+    const sw = side * .9, sh = sw / 1.586, sx = (v.videoWidth - side)/2 + side*.05, sy = (v.videoHeight - side)/2 + side*.2165;
+    c.width = 1100; c.height = Math.round(1100 / 1.586);
+    c.getContext("2d").drawImage(v, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    $("flash").classList.remove("go"); void $("flash").offsetWidth; $("flash").classList.add("go"); vib(40);
+    capUrl = c.toDataURL("image/jpeg", 0.9); $("camImg").src = capUrl;
+    setTimeout(() => $("camRev").classList.add("show"), 250);
+    return;
+  }
   c.width = c.height = Math.min(1000, side);
   const g = c.getContext("2d");
   if (facing === "user"){ g.translate(c.width, 0); g.scale(-1, 1); } // igual a como se vio en la pantalla
@@ -898,7 +943,23 @@ function capturar(){
   setTimeout(() => $("camRev").classList.add("show"), 250);
 }
 $("camAgain").onclick = () => $("camRev").classList.remove("show");
-$("camUse").onclick = () => { const img = new Image(); img.onload = () => { camaraFoto = true; setPhoto(img, capUrl); cerrarCam(); }; img.src = capUrl; };
+$("camUse").onclick = () => { const img = new Image(); img.onload = () => { if (camMode === "ine") setIne(img, capUrl); else { camaraFoto = true; setPhoto(img, capUrl); } cerrarCam(); }; img.src = capUrl; };
+function setIne(img, url){
+  ine = img; $("ineThumb").src = url; $("ineOk").classList.remove("show"); void $("ineOk").offsetWidth; $("ineOk").classList.add("show");
+  $("ineTxt").textContent = "Tomar otra foto de mi INE";
+  actualizarReverso(); showSide(true); toast("🪪 ¡INE lista! Así se ve atrás de tu gafete"); update();
+  setTimeout(() => document.querySelector(".previewWrap").scrollIntoView({ behavior:"smooth", block:"center" }), 300);
+}
+// Respaldo de INE con la cámara nativa
+$("fileIne").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return; e.target.value = "";
+  try {
+    const bmp = await createImageBitmap(f, { imageOrientation: "from-image" });
+    const c = document.createElement("canvas"), k = Math.min(1, 1400 / Math.max(bmp.width, bmp.height));
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    const url = c.toDataURL("image/jpeg", 0.9), img = new Image(); img.onload = () => setIne(img, url); img.src = url;
+  } catch(err){ toast("No se pudo abrir la foto, intenta otra vez"); }
+};
 
 // Bloquear el zoom de la página (para que arrastrar la foto no haga zoom)
 document.addEventListener("gesturestart", e => e.preventDefault());
@@ -1022,14 +1083,14 @@ function render(){
 
 // ================== ESTADO GENERAL ==================
 function update(){
-  const okN = validateName(), okS = validateSecc(), okF = !!photo;
-  [["n1",okN],["n2",okS],["n3",okF]].forEach(([id,ok]) => $(id).classList.toggle("ok", ok));
-  [["st1",okN],["st2",okS],["st3",okF]].forEach(([id,ok]) => $(id).classList.toggle("done", ok));
-  const next = !okN ? "Paso 1 de 3 · Tu nombre" : !okS ? "Paso 2 de 3 · Tu sección" : !okF ? "Paso 3 de 3 · Tu foto" : "¡Todo listo! Descarga tu gafete 🎉";
+  const okN = validateName(), okS = validateSecc(), okF = !!photo, okI = !!ine;
+  [["n1",okN],["n2",okS],["n3",okF],["n4",okI]].forEach(([id,ok]) => $(id).classList.toggle("ok", ok));
+  [["st1",okN],["st2",okS],["st3",okF],["st4",okI]].forEach(([id,ok]) => $(id).classList.toggle("done", ok));
+  const next = !okN ? "Paso 1 de 4 · Tu nombre" : !okS ? "Paso 2 de 4 · Tu sección" : !okF ? "Paso 3 de 4 · Tu foto" : !okI ? "Paso 4 de 4 · Tu INE" : "¡Todo listo! Descarga tu gafete 🎉";
   $("stepLabel").textContent = next;
-  const all = okN && okS && okF;
+  const all = okN && okS && okF && okI;
   $("btnPdf").classList.toggle("off", !all);
-  const miss = []; if (!okN) miss.push("nombre completo"); if (!okS) miss.push("sección"); if (!okF) miss.push("foto");
+  const miss = []; if (!okN) miss.push("nombre completo"); if (!okS) miss.push("sección"); if (!okF) miss.push("foto"); if (!okI) miss.push("INE");
   $("miss").textContent = all ? "Toca el botón para descargar tu PDF" : "Falta: " + miss.join(", ");
   $("dragtip").textContent = "";
   render(); save();
@@ -1047,7 +1108,27 @@ $("vBack").onclick = () => showSide(true);
 
 // ================== PDF (sin librerías) ==================
 function dataURLtoBytes(u){ const b = atob(u.split(",")[1]), a = new Uint8Array(b.length); for (let i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return a; }
-function backCanvas(){ const c = document.createElement("canvas"); c.width = TW*S; c.height = TH*S; c.getContext("2d").drawImage(back,0,0,c.width,c.height); return c; }
+// Reverso: plantilla + foto de la INE en la parte blanca (en lugar del logo del centro)
+const INE_BOX = { x:67, y:415, w:740, h:467 };
+function dibujarReverso(g, sc){
+  g.setTransform(sc,0,0,sc,0,0);
+  g.drawImage(back, 0, 0, TW, TH);
+  if (ine){
+    g.fillStyle = "#fff"; g.fillRect(40, 505, 794, 300);
+    const b = INE_BOX, r = 18;
+    g.save(); g.beginPath(); g.moveTo(b.x+r,b.y); g.arcTo(b.x+b.w,b.y,b.x+b.w,b.y+b.h,r); g.arcTo(b.x+b.w,b.y+b.h,b.x,b.y+b.h,r); g.arcTo(b.x,b.y+b.h,b.x,b.y,r); g.arcTo(b.x,b.y,b.x+b.w,b.y,r); g.closePath();
+    g.shadowColor = "rgba(0,0,0,.25)"; g.shadowBlur = 14; g.shadowOffsetY = 4; g.fillStyle = "#fff"; g.fill(); g.shadowColor = "transparent";
+    g.clip();
+    const ir = ine.width / ine.height, br = b.w / b.h; let sw = ine.width, sh = ine.height, sx = 0, sy = 0;
+    if (ir > br){ sw = ine.height * br; sx = (ine.width - sw)/2; } else { sh = ine.width / br; sy = (ine.height - sh)/2; }
+    g.drawImage(ine, sx, sy, sw, sh, b.x, b.y, b.w, b.h); g.restore();
+    g.lineWidth = 2; g.strokeStyle = "#d9d1d3"; g.stroke();
+  }
+  g.setTransform(1,0,0,1,0,0);
+}
+function backCanvas(){ const c = document.createElement("canvas"); c.width = TW*S; c.height = TH*S; dibujarReverso(c.getContext("2d"), S); return c; }
+let backUrl = null;
+function actualizarReverso(){ const c = document.createElement("canvas"); c.width = TW; c.height = TH; dibujarReverso(c.getContext("2d"), 1); backUrl = c.toDataURL("image/jpeg", 0.85); $("backImg").src = backUrl; }
 function buildPdf(fJpg, bJpg, pxW, pxH){
   // Carta horizontal. Frente a la izquierda, reverso a la derecha, simétricos a la línea central (se dobla a la mitad).
   const enc = new TextEncoder(), PW = 792, PH = 612, k = 0.396;
@@ -1093,7 +1174,7 @@ function confetti(){
 $("btnPdf").onclick = () => {
   if (!update()){
     ["nombre","paterno","materno"].forEach(id => touched[id] = true); touched.seccion = true; update();
-    const target = !validateName() ? $("cardName") : !validateSecc() ? $("cardSecc") : $("cardFoto");
+    const target = !validateName() ? $("cardName") : !validateSecc() ? $("cardSecc") : !photo ? $("cardFoto") : $("cardIne");
     target.scrollIntoView({behavior:"smooth", block:"center"}); setTimeout(() => shake(target), 350);
     toast("Te falta: " + $("miss").textContent.replace("Falta: ",""));
     return;
@@ -1109,7 +1190,7 @@ async function registrarYDescargar(){
   $("regErr").className = "regErr"; $("regBtns").innerHTML = ""; [1,2,3].forEach(n => regStep(n, ""));
   $("rs2").style.display = API_URL ? "" : "none";
   try {
-    render(); $("regF").src = canvas.toDataURL("image/jpeg", 0.75); if (!$("regB").src) $("regB").src = BACK_SRC;
+    render(); $("regF").src = canvas.toDataURL("image/jpeg", 0.75); $("regB").src = backUrl || BACK_SRC;
     regStep(1, "act"); await espera(350);
     const ph = document.createElement("canvas"); ph.width = PHOTO.w*2; ph.height = PHOTO.h*2;
     ph.getContext("2d").drawImage(canvas, PHOTO.x*S, PHOTO.y*S, PHOTO.w*S, PHOTO.h*S, 0, 0, ph.width, ph.height);
@@ -1119,7 +1200,9 @@ async function registrarYDescargar(){
     if (API_URL){
       regStep(2, "act");
       const {nombres, apellidos} = fullName();
-      const r = await api({ action:"registrar", curp, nombres, apellidos, distrito, seccion, gafete:gafJpg, foto:fotoJpg }, 60000);
+      const ic = document.createElement("canvas"); ic.width = Math.min(1100, ine.width); ic.height = Math.round(ic.width * ine.height / ine.width); ic.getContext("2d").drawImage(ine, 0, 0, ic.width, ic.height);
+      const ineJpg = ic.toDataURL("image/jpeg", 0.85).split(",")[1];
+      const r = await api({ action:"registrar", curp, nombres, apellidos, distrito, seccion, gafete:gafJpg, foto:fotoJpg, ine:ineJpg }, 60000);
       if (!r.ok){ const e = new Error(r.error || "No se pudo guardar"); e.ocupada = r.ocupada; e.yaRegistrado = r.yaRegistrado; throw e; }
       actualizado = r.actualizado; regStep(2, "ok");
     }
@@ -1128,7 +1211,7 @@ async function registrarYDescargar(){
     R.className = "reg show done"; $("regTitle").textContent = actualizado ? "¡Registro actualizado!" : "¡Registro guardado!"; $("regSub").textContent = "¡Todo salió bien!";
     vib([40,60,40]); await espera(1200);
     R.className = "reg";
-    $("donePrev").src = canvas.toDataURL("image/jpeg", 0.8); $("donePrevB").src = BACK_SRC;
+    $("donePrev").src = canvas.toDataURL("image/jpeg", 0.8); $("donePrevB").src = backUrl || BACK_SRC;
     $("doneName").textContent = fullName().nombres.split(" ")[0].charAt(0) + fullName().nombres.split(" ")[0].slice(1).toLowerCase();
     $("btnShare").style.display = canShareFile() ? "" : "none";
     $("saveSt").style.display = API_URL ? "flex" : "none"; $("saveSt").className = "saveSt ok"; $("saveSt").innerHTML = actualizado ? "✅ Registro actualizado" : "✅ Registro guardado";
