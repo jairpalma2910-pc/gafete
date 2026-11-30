@@ -324,6 +324,13 @@
   .blkCurp{display:inline-block;background:#f4f1f2;border-radius:20px;padding:7px 14px;font-size:13px;color:#4a3d40;margin-bottom:14px;letter-spacing:.5px}
   .blkNote{background:#fff8ea;border:1px solid #f0d9a8;color:#7a5410;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.5;text-align:left}
   .seccLoad{align-items:center;gap:10px;justify-content:center;padding:22px;border:1.5px dashed #e6dadd;border-radius:14px;color:var(--muted);font-weight:700;font-size:14px}
+  .exitBtn{position:absolute;right:14px;top:16px;z-index:2;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;font-family:inherit;font-weight:800;font-size:13px;padding:8px 13px;border-radius:20px;cursor:pointer;transition:background .2s, transform .12s}
+  .exitBtn:hover{background:rgba(255,255,255,.26)} .exitBtn:active{transform:scale(.95)}
+  header h1{padding-right:90px}
+  .exitModal{text-align:center}
+  .exitModal .exitIco{font-size:46px;margin-bottom:6px}
+  .exitModal h3{color:#1f1416!important;font-size:20px;margin:0 0 8px}
+  .exitModal p{color:var(--muted);font-size:14.5px;line-height:1.5;margin:0 0 18px}
   .toast{position:fixed;left:50%;top:16px;transform:translate(-50%,calc(-100% - 40px));background:var(--txt);color:#fff;padding:12px 18px;border-radius:30px;font-size:14px;font-weight:700;z-index:80;transition:transform .4s cubic-bezier(.2,1.3,.4,1);box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:92vw;text-align:center}
   .toast.show{transform:translate(-50%,0)}
   .confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:70;pointer-events:none;border-radius:2px;animation:fall linear forwards}
@@ -335,11 +342,12 @@
 </head>
 <body>
 <header>
+  <button type="button" class="exitBtn" id="exitBtn" style="display:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg> Salir</button>
   <h1>Mi gafete COT</h1>
   <p>Llena tus datos, elige tu sección, tómate la foto y descarga tu gafete listo para imprimir.</p>
   <div class="steps"><div class="step" id="st1"><i></i></div><div class="step" id="st2"><i></i></div><div class="step" id="st3"><i></i></div></div>
   <div class="steplabel" id="stepLabel">Paso 1 de 3 · Tus datos</div>
-  <div class="curpChip" id="curpChip" style="display:none">CURP: <span id="curpTxt"></span> <button type="button" id="curpChange">Cambiar</button></div>
+  <div class="curpChip" id="curpChip" style="display:none">CURP: <span id="curpTxt"></span> </div>
 </header>
 
 <main>
@@ -536,6 +544,15 @@
   <div class="regBtns">
     <button class="btn btn-main" type="button" id="blkPdf" style="display:none">Descargar mi gafete otra vez</button>
     <button class="btn btn-sec" type="button" id="blkOther">Registrar otra CURP</button>
+  </div>
+</div></div>
+<div class="overlay center" id="ovExit"><div class="modal exitModal">
+  <div class="exitIco">👋</div>
+  <h3>¿Seguro que quieres salir?</h3>
+  <p>Todavía <b>no has hecho tu gafete</b>. Puedes volver después cuando quieras: solo entra al mismo link y escribe tu CURP.</p>
+  <div class="mbtns">
+    <button class="btn btn-main" type="button" id="exitStay">Seguir con mi gafete</button>
+    <button class="btn btn-sec" type="button" id="exitGo">Salir, lo hago después</button>
   </div>
 </div></div>
 <div class="toast" id="toast"></div>
@@ -1135,7 +1152,7 @@ async function api(body, ms){
   finally { clearTimeout(t); }
 }
 function gmsg(txt, kind){ const m = $("gmsg"); m.className = "amsg" + (txt ? " show " + kind : ""); m.innerHTML = txt || ""; }
-function showCurp(){ $("curpTxt").textContent = curp; $("curpChip").style.display = curp ? "inline-flex" : "none"; }
+function showCurp(){ $("curpTxt").textContent = curp; $("curpChip").style.display = curp ? "inline-flex" : "none"; $("exitBtn").style.display = curp ? "flex" : "none"; }
 $("curpInp").addEventListener("input", e => {
   const v = e.target.value.toUpperCase().replace(/[^A-Z0-9Ñ]/g,"").slice(0,18);
   e.target.value = v; $("curpCnt").textContent = v.length + "/18";
@@ -1176,7 +1193,15 @@ $("blkOther").onclick = () => {
   location.reload();
 };
 function entrar(){ $("gate").classList.add("hide"); vib(20); toast("✓ CURP verificada"); }
-$("curpChange").onclick = () => { $("curpInp").value = curp; $("curpInp").dispatchEvent(new Event("input")); gmsg(""); $("gate").classList.remove("hide"); setTimeout(() => $("curpInp").focus(), 300); };
+function salir(){
+  try { localStorage.removeItem("gafeteCOT"); } catch(e){}
+  if (typeof cerrarCam === "function") cerrarCam();
+  location.reload();
+}
+$("exitBtn").onclick = () => { if (yaRegistrado){ salir(); return; } $("ovExit").classList.add("show"); vib(15); };
+$("exitStay").onclick = () => $("ovExit").classList.remove("show");
+$("exitGo").onclick = salir;
+$("ovExit").onclick = e => { if (e.target.id === "ovExit") $("ovExit").classList.remove("show"); };
 
 let guardando = false;
 async function guardarRegistro(){
