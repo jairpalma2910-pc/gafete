@@ -315,6 +315,7 @@
   .reg.blk h3{color:var(--ok)}
   .blkCurp{display:inline-block;background:#f4f1f2;border-radius:20px;padding:7px 14px;font-size:13px;color:#4a3d40;margin-bottom:14px;letter-spacing:.5px}
   .blkNote{background:#fff8ea;border:1px solid #f0d9a8;color:#7a5410;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.5;text-align:left}
+  .seccLoad{align-items:center;gap:10px;justify-content:center;padding:22px;border:1.5px dashed #e6dadd;border-radius:14px;color:var(--muted);font-weight:700;font-size:14px}
   .toast{position:fixed;left:50%;top:16px;transform:translate(-50%,calc(-100% - 40px));background:var(--txt);color:#fff;padding:12px 18px;border-radius:30px;font-size:14px;font-weight:700;z-index:80;transition:transform .4s cubic-bezier(.2,1.3,.4,1);box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:92vw;text-align:center}
   .toast.show{transform:translate(-50%,0)}
   .confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:70;pointer-events:none;border-radius:2px;animation:fall linear forwards}
@@ -364,6 +365,7 @@
     <section class="card" id="cardSecc" style="margin-top:16px">
       <h2><span class="num" id="n2">2</span> Tu distrito y sección</h2>
       <p class="sub" id="seccSub">Elige tu distrito federal y busca la sección que te toca.</p>
+      <div class="seccLoad" id="seccLoad" style="display:none"><span class="spin2"></span> Buscando tu sección asignada...</div>
       <div class="sugBox" id="sugBox" style="display:none">
         <div class="sbTag"><span class="dot">✓</span> <span id="sbTagTxt">Tu sección asignada</span></div>
         <div class="sbRow"><div class="sbNum" id="sbNum"></div><div class="sbDet" id="sbDet"></div><button class="sbUse" id="sbUse" type="button">Usar esta</button></div>
@@ -659,7 +661,12 @@ function pickSeccion(s, custom){
   touched.seccion = true; vib(15); update();
   return true;
 }
+function cargandoSecc(on){
+  $("seccLoad").style.display = on ? "flex" : "none";
+  if (on){ $("manual").style.display = "none"; $("sugBox").style.display = "none"; }
+}
 function aplicarSugerencia(){
+  $("seccLoad").style.display = "none";
   if (!asignada || !asignada.seccion){ $("sugBox").style.display = "none"; $("manual").style.display = ""; return; }
   const info = SECC.get(Number(asignada.seccion)), d = Number(asignada.distrito) || (info && info.df);
   $("sbNum").textContent = asignada.seccion;
@@ -1160,22 +1167,27 @@ async function guardarRegistro(){
     curp = d.curp || ""; if (d.r && API_URL) setTimeout(bloquear, 0);
     $("nombre").value = d.n || ""; $("paterno").value = d.p || ""; $("materno").value = d.m || "";
     $("unApellido").checked = !!d.u; $("materno").disabled = !!d.u;
-    if (d.d) selectDistrito(d.d, false);
-    if (d.s){ seccion = d.s; seccionCustom = !!d.c; $("seccion").value = d.s; }
+    // Con servidor, la sección siempre la decide el servidor (no lo que quedó guardado en el teléfono)
+    if (!API_URL){
+      if (d.d) selectDistrito(d.d, false);
+      if (d.s){ seccion = d.s; seccionCustom = !!d.c; $("seccion").value = d.s; }
+    }
   } catch(e){}
 })();
 if (API_URL){
   showCurp();
   if (!curp) $("gate").classList.remove("hide");
-  else api({ action:"checkCurp", curp }).then(r => {
-    if (!r.ok) return;
-    if (r.registrado){ bloquear(); return; }
-    if (yaRegistrado){ yaRegistrado = false; save(); $("blk").classList.remove("show"); }
-    asignada = r.asignada || null; ocupadas = new Set(r.ocupadas || []);
-    if (!seccion) aplicarSugerencia();
-    else if (asignada && Number(asignada.seccion) === Number(seccion)){ $("sugBox").style.display = ""; aplicarSugerencia(); }
-    else if (asignada){ aplicarSugerencia(); }
-  }).catch(() => {});
+  else {
+    cargandoSecc(true);
+    const intentar = (n) => api({ action:"checkCurp", curp }).then(r => {
+      if (!r.ok) throw new Error(r.error);
+      if (r.registrado){ cargandoSecc(false); bloquear(); return; }
+      if (yaRegistrado){ yaRegistrado = false; save(); $("blk").classList.remove("show"); }
+      asignada = r.asignada || null; ocupadas = new Set(r.ocupadas || []);
+      cargandoSecc(false); aplicarSugerencia();
+    }).catch(() => { if (n < 2) setTimeout(() => intentar(n + 1), 1500); else { cargandoSecc(false); aplicarSugerencia(); } });
+    intentar(0);
+  }
 }
 Promise.all([new Promise(r => { front.onload = r; front.src = FRONT_SRC; }), new Promise(r => { back.onload = r; back.src = BACK_SRC; })]).then(() => {
   update();
