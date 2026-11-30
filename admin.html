@@ -581,7 +581,7 @@ async function detalle(curp){
   let b = "";
   if (i.reg){
     b += `<button class="btn btn-sec" id="dVer" type="button">Ver gafete</button><button class="btn btn-main" id="dPdf" type="button">Descargar PDF</button>`;
-    if (me.rol === "ADMIN") b += `<button class="btn btn-danger full" id="dDel" type="button">Borrar registro</button>`;
+    if (me.rol === "ADMIN") b += `<button class="btn btn-danger full" id="dDel" type="button">Borrar registro (para que lo haga de nuevo)</button>`;
   } else if (i.tel) b += `<a class="btn btn-main full" href="https://wa.me/52${esc(String(i.tel).replace(/\D/g,"").slice(-10))}?text=${encodeURIComponent("Hola, te recuerdo hacer tu gafete de COT en: " + location.href.replace(/admin\.html.*$/,""))}" target="_blank" rel="noopener">Enviar recordatorio por WhatsApp</a>`;
   b += `<button class="btn btn-sec full" type="button" onclick="document.getElementById('ovDet').classList.remove('show')">Cerrar</button>`;
   $("dBtns").innerHTML = b; $("ovDet").classList.add("show");
@@ -589,7 +589,7 @@ async function detalle(curp){
     $("dVer").onclick = async () => { busy($("dVer"), true, "Cargando..."); try { const g = await archivo(curp, "gafete"); $("dGaf").src = "data:image/jpeg;base64," + g; $("dGaf").style.display = "block"; } catch(e){ toast(e.message); } busy($("dVer"), false); };
     $("dPdf").onclick = async () => { busy($("dPdf"), true, "Generando..."); try { await pdfDe([i]); } catch(e){ toast(e.message); } busy($("dPdf"), false); };
     if ($("dDel")) $("dDel").onclick = async () => {
-      if (!confirm(`¿Borrar el registro de ${nom}? Se mandarán su gafete y su foto a la papelera de Drive.`)) return;
+      if (!confirm(`¿Borrar el registro de ${nom}?\n\nSu gafete y su foto se mandan a la papelera de Drive y podrá entrar con su CURP para hacer su gafete de nuevo.`)) return;
       busy($("dDel"), true, "Borrando...");
       try { const r = await api({ action:"borrarRegistro", curp }); if (!r.ok) throw new Error(r.error); toast("Registro borrado"); $("ovDet").classList.remove("show"); cargar(); } catch(e){ toast(e.message); }
       busy($("dDel"), false);
