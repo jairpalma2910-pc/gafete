@@ -105,9 +105,14 @@
   .photoOk img{width:54px;height:54px;object-fit:cover;border-radius:10px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.15)}
   .photoOk b{display:block;font-size:14px;color:var(--ok)}
   .photoOk span{font-size:12px;color:var(--muted)}
-  .zoom{display:none;margin-top:12px}
-  .zoom.show{display:block}
-  .zoom label{font-size:12.5px;font-weight:700;color:var(--muted);display:flex;justify-content:space-between}
+  .zoom{display:none;max-width:380px;margin:0 auto 14px;background:var(--soft);border-radius:14px;padding:12px 14px}
+  .zoom.show{display:block;animation:fadeIn .3s}
+  .zTitle{font-size:13px;font-weight:800;color:var(--g2);margin-bottom:6px;text-align:center}
+  .zRow{display:flex;align-items:center;gap:10px}
+  .zRow input{flex:1}
+  .zBtn{width:38px;height:38px;flex:none;border-radius:50%;border:2px solid #ead3d9;background:#fff;color:var(--g2);font-size:22px;font-weight:800;line-height:1;cursor:pointer;transition:transform .12s}
+  .zBtn:active{transform:scale(.9)}
+  .zHint{font-size:11.5px;color:var(--muted);text-align:center;margin-top:4px}
   input[type=range]{width:100%;accent-color:var(--g3);height:28px}
   .tips{font-size:12.5px;color:var(--muted);margin:10px 0 0;line-height:1.5}
   input[type=file]{display:none}
@@ -397,10 +402,6 @@
       <button class="btn btn-main pulse camBtn" id="btnCam" type="button"><span class="ico">📸</span> <span id="camTxt">Tomar mi foto</span></button>
       <input type="file" id="fileCam" accept="image/*" capture="user">
       <div class="photoOk" id="photoOk"><img id="thumb" alt=""><div><b>✓ ¡Foto lista!</b><span>Arrástrala en el gafete para acomodarla.</span></div></div>
-      <div class="zoom" id="zoomBox">
-        <label for="zoom"><span>🔍 Acercar / alejar</span><span id="zoomVal">100%</span></label>
-        <input type="range" id="zoom" min="1" max="3" step="0.01" value="1">
-      </div>
     </section>
   </div>
 
@@ -410,6 +411,15 @@
       <div class="pvhead">
         <h2>Vista previa</h2>
         <div class="seg"><button class="on" id="vFront" type="button">Frente</button><button id="vBack" type="button">Reverso</button></div>
+      </div>
+      <div class="zoom" id="zoomBox">
+        <div class="zTitle">Ajusta tu foto en el gafete</div>
+        <div class="zRow">
+          <button type="button" class="zBtn" id="zMinus" aria-label="Alejar">−</button>
+          <input type="range" id="zoom" min="1.15" max="2" step="0.01" value="1.35" aria-label="Acercar o alejar la foto">
+          <button type="button" class="zBtn" id="zPlus" aria-label="Acercar">+</button>
+        </div>
+        <div class="zHint">Usa − / + para acercar o alejar, y arrastra la foto para centrar tu cara.</div>
       </div>
       <div class="scene"><div class="flipper" id="flipper">
         <canvas class="face" id="preview"></canvas>
@@ -747,7 +757,7 @@ function validateSecc(){
 
 // ================== FOTO ==================
 function setPhoto(img, thumbUrl){
-  photo = img; zoom = 1; offX = offY = 0; $("zoom").value = 1; $("zoomVal").textContent = "100%";
+  photo = img; zoom = Z_DEF; offX = 0; offY = camaraFoto ? 0.06 * PHOTO.h * Z_DEF : 0; camaraFoto = false; $("zoom").value = Z_DEF;
   $("thumb").src = thumbUrl; $("photoOk").classList.remove("show"); void $("photoOk").offsetWidth; $("photoOk").classList.add("show");
   $("zoomBox").classList.add("show"); $("btnCam").classList.remove("pulse"); $("camTxt").textContent = "Tomar otra foto";
   showSide(false); toast("📸 ¡Foto lista!"); update();
@@ -842,12 +852,18 @@ function capturar(){
   setTimeout(() => $("camRev").classList.add("show"), 250);
 }
 $("camAgain").onclick = () => $("camRev").classList.remove("show");
-$("camUse").onclick = () => { const img = new Image(); img.onload = () => { setPhoto(img, capUrl); cerrarCam(); }; img.src = capUrl; };
+$("camUse").onclick = () => { const img = new Image(); img.onload = () => { camaraFoto = true; setPhoto(img, capUrl); cerrarCam(); }; img.src = capUrl; };
 
 // Bloquear el zoom de la página (para que arrastrar la foto no haga zoom)
 document.addEventListener("gesturestart", e => e.preventDefault());
 document.addEventListener("touchmove", e => { if (e.touches.length > 1) e.preventDefault(); }, { passive:false });
-$("zoom").oninput = e => { zoom = +e.target.value; $("zoomVal").textContent = Math.round(zoom*100) + "%"; render(); };
+// Límites del zoom: ni tan lejos (para que se vea formal, la cara grande) ni tan cerca
+const Z_MIN = 1.15, Z_MAX = 2, Z_DEF = 1.35;
+let camaraFoto = false;
+function setZoom(z){ zoom = Math.max(Z_MIN, Math.min(Z_MAX, z)); $("zoom").value = zoom; render(); }
+$("zoom").oninput = e => setZoom(+e.target.value);
+$("zMinus").onclick = () => { setZoom(zoom - 0.1); if (zoom <= Z_MIN) toast("Ese es el máximo para alejar"); };
+$("zPlus").onclick = () => { setZoom(zoom + 0.1); if (zoom >= Z_MAX) toast("Ese es el máximo para acercar"); };
 
 let drag = null;
 canvas.addEventListener("pointerdown", e => {
@@ -964,6 +980,7 @@ function update(){
 // ================== VISTA FRENTE/REVERSO ==================
 function showSide(backSide){
   $("flipper").classList.toggle("back", backSide);
+  $("zoomBox").style.visibility = backSide ? "hidden" : "";
   $("vFront").classList.toggle("on", !backSide); $("vBack").classList.toggle("on", backSide);
 }
 $("vFront").onclick = () => showSide(false);
