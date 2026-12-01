@@ -582,7 +582,7 @@ async function detalle(curp){
   $("dGaf").style.display = "none"; $("dGaf").removeAttribute("src");
   let b = "";
   if (i.reg){
-    b += `<button class="btn btn-sec" id="dVer" type="button">Ver gafete</button>` + (i.reg.ine ? `<button class="btn btn-sec" id="dIne" type="button">Ver INE</button>` : `<button class="btn btn-sec" type="button" disabled>Sin INE</button>`) + `<button class="btn btn-main full" id="dPdf" type="button">Descargar PDF</button>`;
+    b += `<button class="btn btn-sec" id="dVer" type="button">Ver frente</button><button class="btn btn-sec" id="dRev" type="button">Ver reverso</button>` + (i.reg.ine ? `<button class="btn btn-sec full" id="dIne" type="button">Ver solo la INE</button>` : "") + `<button class="btn btn-main full" id="dPdf" type="button">Descargar PDF</button>`;
     if (me.rol === "ADMIN") b += `<button class="btn btn-danger full" id="dDel" type="button">Borrar registro (para que lo haga de nuevo)</button>`;
   } else if (i.tel) b += `<a class="btn btn-main full" href="https://wa.me/52${esc(String(i.tel).replace(/\D/g,"").slice(-10))}?text=${encodeURIComponent("Hola, te recuerdo hacer tu gafete de COT en: " + location.href.replace(/admin\.html.*$/,""))}" target="_blank" rel="noopener">Enviar recordatorio por WhatsApp</a>`;
   if (me.rol === "ADMIN" && i.est !== "o") b += `<button class="btn btn-danger full" id="dBase" type="button">Eliminar de la base</button>`;
@@ -601,6 +601,12 @@ async function detalle(curp){
   };
   if (i.reg){
     $("dVer").onclick = async () => { busy($("dVer"), true, "Cargando..."); try { const g = await archivo(curp, "gafete"); $("dGaf").src = "data:image/jpeg;base64," + g; $("dGaf").style.display = "block"; } catch(e){ toast(e.message); } busy($("dVer"), false); };
+    $("dRev").onclick = async () => {
+      busy($("dRev"), true, "Cargando...");
+      try { const by = i.reg.ine ? await reversoCon(await archivo(curp, "ine")) : await getBack(); $("dGaf").src = bytesUrl(by); $("dGaf").style.display = "block"; $("dGaf").scrollIntoView({ behavior:"smooth", block:"nearest" }); }
+      catch(e){ toast(e.message || "No se pudo cargar"); }
+      busy($("dRev"), false);
+    };
     if ($("dIne")) $("dIne").onclick = async () => { busy($("dIne"), true, "Cargando..."); try { const g = await archivo(curp, "ine"); $("dGaf").src = "data:image/jpeg;base64," + g; $("dGaf").style.display = "block"; } catch(e){ toast(e.message); } busy($("dIne"), false); };
     $("dPdf").onclick = async () => { busy($("dPdf"), true, "Generando..."); try { await pdfDe([i]); } catch(e){ toast(e.message); } busy($("dPdf"), false); };
     if ($("dDel")) $("dDel").onclick = async () => {
@@ -669,6 +675,7 @@ async function reversoCon(ineB64){
   g.save(); rr(b.x, b.y, b.w, b.h, r); g.clip(); g.drawImage(ine, 0, 0, ine.width, ine.height, b.x, b.y, b.w, b.h); g.restore();
   return b64Bytes(c.toDataURL("image/jpeg", 0.9).split(",")[1]);
 }
+const bytesUrl = by => { let s = ""; for (let i = 0; i < by.length; i += 32768) s += String.fromCharCode.apply(null, by.subarray(i, i + 32768)); return "data:image/jpeg;base64," + btoa(s); };
 const limpio = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]+/g,"_");
 function bajar(blob, name){ const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); }
 async function pdfDe(lista, onProg){
