@@ -192,6 +192,32 @@
   .fside:hover{transform:scale(1.02)}
   .fside b{font-size:16px}
 
+  .fstep.sel{background:var(--bgc)}
+  .fstep.sel .dot{transform:translateY(-4px) scale(1.08);box-shadow:inset 0 0 0 2px var(--c),0 8px 18px rgba(0,0,0,.12)}
+  .fside.sel{box-shadow:0 0 0 2px var(--c-rec)}
+  .fbox{margin-top:18px;border-top:1px dashed #e6dde0;padding-top:16px}
+  .fbar{display:grid;grid-template-columns:2fr 1fr auto;gap:10px;margin-bottom:12px}
+  .fsel{display:flex;align-items:center;gap:8px;padding:0 6px 0 14px;border-radius:12px;background:#f6f2f3;font-size:13px;font-weight:800;color:var(--ink);white-space:nowrap}
+  .fsel button{width:28px;height:28px;border-radius:9px;border:none;background:#fff;color:var(--muted);cursor:pointer;transition:.2s}
+  .fsel button:hover{background:var(--c-recbg);color:var(--c-rec);transform:rotate(90deg)}
+  .frow{display:grid;grid-template-columns:minmax(0,1.6fr) auto minmax(220px,1.4fr) auto;gap:14px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;cursor:pointer;background:#fff;transition:transform .25s var(--spring),box-shadow .25s;animation:up .4s var(--ease) both;animation-delay:calc(var(--i,0) * 18ms)}
+  .frow:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+  .trk{display:flex;align-items:center}
+  .trk .s{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;position:relative}
+  .trk .s:not(:last-child)::after{content:"";position:absolute;top:8px;left:calc(50% + 10px);right:calc(-50% + 10px);height:3px;border-radius:2px;background:#ece6e8}
+  .trk .s.ok:not(:last-child)::after{background:var(--c-val)}
+  .trk i{width:18px;height:18px;border-radius:50%;background:#ece6e8;display:grid;place-items:center;font-style:normal;font-size:10px;color:#fff;font-weight:800;position:relative;z-index:1}
+  .trk .s.ok i{background:var(--c-val)}
+  .trk .s.now i{background:var(--c-rev);box-shadow:0 0 0 4px var(--c-revbg);animation:pulse 2s infinite}
+  .trk .s.bad i{background:var(--c-rec);box-shadow:0 0 0 4px var(--c-recbg)}
+  .trk .s.cur i{background:var(--c-p);box-shadow:0 0 0 4px var(--c-pbg)}
+  .trk .s.cur small{color:var(--ink)}
+  .trk .s.fin i{background:var(--c-des);box-shadow:0 0 0 4px var(--c-desbg)}
+  .trk small{font-size:9.5px;font-weight:700;color:#b3a7aa;white-space:nowrap}
+  .trk .s.ok small,.trk .s.now small,.trk .s.bad small,.trk .s.fin small{color:var(--ink)}
+  .fmore{display:flex;justify-content:center;gap:8px;margin-top:10px}
+  @media(max-width:760px){.fbar{grid-template-columns:1fr}.fsel{padding:8px 6px 8px 14px}.frow{grid-template-columns:1fr auto}.frow .trk{grid-column:1/-1}.frow .loc{display:none}}
+
   /* ---- Distritos ---- */
   .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
   .dist{border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;background:#fff;transition:transform .25s var(--spring),box-shadow .25s,border-color .2s;animation:up .5s var(--ease) both;animation-delay:calc(var(--i,0) * 40ms)}
@@ -297,8 +323,8 @@
   @keyframes popIn{from{transform:scale(.9) translateY(10px);opacity:0}}
   .modal{background:#fff;border-radius:22px;width:100%;max-width:520px;max-height:92vh;overflow:auto;padding:24px;box-shadow:0 30px 80px rgba(29,10,16,.35);animation:popIn .4s var(--spring)}
   .modal h3{margin:0 0 4px;color:var(--ink);font-size:19px;font-weight:800}
-  #ovDet{justify-content:flex-end;padding:0}
-  #ovDet .modal{max-width:480px;height:100vh;max-height:100vh;border-radius:24px 0 0 24px;animation:drawer .45s var(--ease);padding:0;display:flex;flex-direction:column}
+  .ov.drw{justify-content:flex-end;padding:0}
+  .ov.drw .modal{max-width:480px;height:100vh;max-height:100vh;border-radius:24px 0 0 24px;animation:drawer .45s var(--ease);padding:0;display:flex;flex-direction:column}
   @keyframes drawer{from{transform:translateX(100%)}}
   .dhead{padding:22px 24px 18px;background:linear-gradient(140deg,var(--g1),var(--g2) 60%,var(--g3));color:#fff;position:relative}
   .dhead h3{color:#fff!important;font-size:20px;padding-right:40px}
@@ -332,6 +358,43 @@
   .seg .btn:hover{background:#fff;color:var(--g2);transform:none}
   .prog{height:10px;background:#f1e9ec;border-radius:10px;overflow:hidden;margin:14px 0 6px}
   .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--g2),var(--gold));transition:width .3s}
+
+  /* ---- Distrital ---- */
+  .kd .kpi{text-align:left;font-family:inherit;cursor:pointer;border:2px solid var(--line)}
+  .kd .kpi small{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:6px}
+  .kd .kpi.sel{border-color:var(--c);box-shadow:0 10px 24px rgba(0,0,0,.08),0 0 0 4px var(--bgc)}
+  .kd .kpi.sel::after{content:"";position:absolute;right:14px;top:14px;width:10px;height:10px;border-radius:50%;background:var(--c);animation:pulse 2s infinite}
+  .kd{grid-template-columns:repeat(2,1fr)}
+  .guide{display:flex;align-items:center;gap:8px;padding:14px 18px;background:linear-gradient(120deg,#fff,#fbf6f7)}
+  .gstep{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+  .gstep i{width:32px;height:32px;border-radius:11px;background:linear-gradient(135deg,var(--g2),var(--g3));color:#fff;display:grid;place-items:center;font-style:normal;font-weight:800;flex:none;box-shadow:0 4px 10px rgba(122,31,48,.25)}
+  .gstep b{display:block;font-size:13px;color:var(--ink)}
+  .gstep span{font-size:11.5px;color:var(--muted)}
+  .garr{color:#d3c4c8;font-size:24px;font-weight:300}
+  .dhd{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+  .gc .rib{position:absolute;top:16px;left:16px;z-index:2}
+  .gc .rib .tag{box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  .gc .meta{display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .gc .ago{font-size:11px;color:var(--muted);font-weight:700}
+  .gc .gb{display:flex;align-items:center;justify-content:center;gap:6px}
+  .gc .gb .ico{width:15px;height:15px}
+  .gc.nuevo::before{content:"NUEVO";position:absolute;top:16px;right:16px;z-index:2;background:var(--gold);color:#fff;font-size:10px;font-weight:800;letter-spacing:.6px;padding:3px 7px;border-radius:6px}
+  .chk{display:grid;gap:8px;margin:4px 0 16px}
+  .chk label{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;font-weight:700;font-size:13.5px;color:var(--ink);transition:.2s;user-select:none}
+  .chk label:hover{border-color:#d9c6cb}
+  .chk input{display:none}
+  .chk .bx{width:24px;height:24px;border-radius:8px;border:2px solid #d6cbce;display:grid;place-items:center;flex:none;transition:.25s var(--spring);color:transparent;font-size:14px}
+  .chk input:checked+.bx{background:var(--c-val);border-color:var(--c-val);color:#fff;transform:scale(1.08)}
+  .chk label:has(input:checked){border-color:var(--c-val);background:var(--c-valbg)}
+  .chk small{display:block;font-weight:600;color:var(--muted);font-size:11.5px}
+  .hint{font-size:12px;color:var(--muted);text-align:center;margin:8px 0 0}
+  .bigIco{width:76px;height:76px;border-radius:24px;margin:6px auto 14px;display:grid;place-items:center;font-size:36px;background:var(--bgc);animation:popIn .5s var(--spring)}
+  .ctr{text-align:center}
+  .ctr h3{margin-bottom:8px}
+  .warnBox{background:#fff8e6;border:1px solid #f3dca0;color:#7a5410;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.5;margin:12px 0 16px;text-align:left}
+  .tab .nb.ok{background:var(--c-val);animation:none}
+  @media(max-width:980px){.guide{display:none}}
+  @media(max-width:760px){.dhd .search{min-width:0;width:100%}.kd .kpi small{display:none}}
 
   /* ---- Usuarios ---- */
   .ugrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
@@ -410,8 +473,8 @@
     .wrap{padding:18px 14px 30px}
     .toast{bottom:calc(88px + env(safe-area-inset-bottom))}
     .ph1 h2{font-size:22px}
-    #ovDet .modal{max-width:100%;height:auto;max-height:92vh;border-radius:24px 24px 0 0;margin-top:auto;animation:sheet .45s var(--ease)}
-    #ovDet{align-items:flex-end}
+    .ov.drw .modal{max-width:100%;height:auto;max-height:92vh;border-radius:24px 24px 0 0;margin-top:auto;animation:sheet .45s var(--ease)}
+    .ov.drw{align-items:flex-end}
     @keyframes sheet{from{transform:translateY(100%)}}
   }
   @media(max-width:760px){
@@ -486,7 +549,10 @@
     <nav id="tabs">
       <button class="tab on adm" data-p="pRes" type="button"><svg class="ico"><use href="#i-home"/></svg><span>Resumen<small>Avance general</small></span></button>
       <button class="tab adm" data-p="pList" type="button"><svg class="ico"><use href="#i-list"/></svg><span>COT<small>Gafetes y estados</small></span><b class="nb" id="nbRev"></b></button>
-      <button class="tab dis" data-p="pDis" type="button"><svg class="ico"><use href="#i-card"/></svg><span>Gafetes<small>De mi distrito</small></span><b class="nb" id="nbDis"></b></button>
+      <button class="tab dis" data-p="pDis" data-de="rev" type="button"><svg class="ico"><use href="#i-clock"/></svg><span>Por revisar<small>Valida o rechaza</small></span><b class="nb" id="nbDis"></b></button>
+      <button class="tab dis" data-p="pDis" data-de="val" type="button"><svg class="ico"><use href="#i-down"/></svg><span>Por descargar<small>Listos para imprimir</small></span><b class="nb ok" id="nbDisV"></b></button>
+      <button class="tab dis" data-p="pDis" data-de="des" type="button"><svg class="ico"><use href="#i-check"/></svg><span>Descargados<small>Ya los tienes</small></span></button>
+      <button class="tab dis" data-p="pDis" data-de="rec" type="button"><svg class="ico"><use href="#i-x"/></svg><span>Rechazados<small>Esperan corrección</small></span></button>
       <button class="tab adm" data-p="pUsr" type="button"><svg class="ico"><use href="#i-ucog"/></svg><span>Usuarios<small>Distritales y admins</small></span></button>
       <button class="tab adm" data-p="pBase" type="button"><svg class="ico"><use href="#i-db"/></svg><span>Base<small>Lista de COT</small></span></button>
     </nav>
@@ -536,7 +602,7 @@
 
         <div class="card">
           <h3><svg class="ico"><use href="#i-send"/></svg>¿Cómo va cada gafete?</h3>
-          <p class="desc">El camino de un gafete, de que el COT lo hace hasta que su distrital lo imprime.</p>
+          <p class="desc">El camino de un gafete, de que el COT lo hace hasta que su distrital lo imprime. Toca un paso o busca a un COT para ver en qué va.</p>
           <div class="flow">
             <div class="fstep k-p" data-go="p"><div class="dot" id="fP">0</div><b>1 · Sin gafete</b><small>Están en la base pero no lo han hecho</small></div>
             <div class="fstep k-rev" data-go="rev"><div class="dot" id="fRev">0</div><b>2 · Por revisar</b><small>Ya lo enviaron; su distrital lo debe revisar</small></div>
@@ -544,6 +610,14 @@
             <div class="fstep k-des" data-go="des"><div class="dot" id="fDes">0</div><b>4 · Descargado</b><small>El distrital ya lo tiene para imprimir</small></div>
           </div>
           <div class="fside" data-go="rec"><svg class="ico"><use href="#i-x"/></svg><span><b id="fRec">0</b> rechazados · esperan que el COT lo corrija</span></div>
+          <div class="fbox">
+            <div class="fbar">
+              <div class="search"><svg class="ico"><use href="#i-search"/></svg><input class="inp" id="fQ" placeholder="Busca un COT por nombre, CURP o sección"></div>
+              <select class="inp" id="fDto"></select>
+              <div class="fsel" id="fSel"><span id="fSelTxt">Todos los estados</span><button type="button" id="fClr" aria-label="Quitar filtro">✕</button></div>
+            </div>
+            <div id="fList"></div>
+          </div>
         </div>
 
         <div class="card" id="solCard" style="display:none;border-color:#e2d4fb">
@@ -599,21 +673,40 @@
 
       <!-- ============ DISTRITAL ============ -->
       <div class="pane" id="pDis">
-        <div class="ph1"><div><h2 id="disTitle">Gafetes de mi distrito</h2><p>Aquí te llegan los gafetes de tus COT. Revísalos, valídalos o recházalos, y descarga cada uno <b>una sola vez</b> para imprimirlo.</p></div></div>
-        <div class="kpis" style="margin-bottom:18px">
-          <div class="kpi"><div class="t"><i><svg class="ico"><use href="#i-list"/></svg></i>COT de tu distrito</div><div class="v" id="dTot">–</div></div>
-          <div class="kpi k-val"><div class="t"><i><svg class="ico"><use href="#i-check"/></svg></i>Gafetes recibidos</div><div class="v" id="dRecib">–</div></div>
-          <div class="kpi k-p"><div class="t"><i><svg class="ico"><use href="#i-user"/></svg></i>Les falta hacerlo</div><div class="v" id="dFalt">–</div></div>
-          <div class="kpi k-rev"><div class="t"><i><svg class="ico"><use href="#i-clock"/></svg></i>Por revisar</div><div class="v" id="dRevN">–</div></div>
-        </div>
-        <div class="card">
-          <div class="chips" id="dChips">
-            <button class="chip on" data-e="rev" type="button">1 · Por revisar<span id="dcRev"></span></button>
-            <button class="chip" data-e="val" type="button">2 · Por descargar<span id="dcVal"></span></button>
-            <button class="chip" data-e="des" type="button">3 · Descargados<span id="dcDes"></span></button>
-            <button class="chip" data-e="rec" type="button">Rechazados<span id="dcRec"></span></button>
+        <div class="ph1"><div><h2 id="disHola">Hola 👋</h2><p id="disSub">Aquí te llegan los gafetes de los COT de tu distrito.</p></div></div>
+
+        <div class="hero">
+          <div class="ringCard">
+            <div class="ring"><svg viewBox="0 0 120 120"><circle class="tk" cx="60" cy="60" r="50"/><circle class="ar" id="dRing" cx="60" cy="60" r="50"/></svg><div class="v" id="dPct">0%</div></div>
+            <div style="position:relative;z-index:1">
+              <div class="t1" id="disTag">Tu distrito</div>
+              <div class="t2">COT que ya enviaron su gafete</div>
+              <div class="mini"><div><b id="dRecib">–</b>recibidos</div><div><b id="dFalt">–</b>les falta</div><div><b id="dTot">–</b>en total</div></div>
+            </div>
           </div>
-          <p class="note" id="dNote" style="margin:0 0 16px"></p>
+          <div class="kpis kd" id="dKpis">
+            <button class="kpi k-rev sel" data-de="rev" type="button"><div class="t"><i><svg class="ico"><use href="#i-clock"/></svg></i>Por revisar</div><div class="v" id="dcRev">–</div><small>Valídalos o recházalos</small></button>
+            <button class="kpi k-val" data-de="val" type="button"><div class="t"><i><svg class="ico"><use href="#i-down"/></svg></i>Por descargar</div><div class="v" id="dcVal">–</div><small>Ya validados</small></button>
+            <button class="kpi k-des" data-de="des" type="button"><div class="t"><i><svg class="ico"><use href="#i-check"/></svg></i>Descargados</div><div class="v" id="dcDes">–</div><small>Para imprimir y entregar</small></button>
+            <button class="kpi k-rec" data-de="rec" type="button"><div class="t"><i><svg class="ico"><use href="#i-x"/></svg></i>Rechazados</div><div class="v" id="dcRec">–</div><small>El COT los está corrigiendo</small></button>
+          </div>
+        </div>
+
+        <div class="card guide" id="dGuide">
+          <div class="gstep"><i>1</i><div><b>Revisa</b><span>Foto, nombre e INE</span></div></div>
+          <div class="garr">›</div>
+          <div class="gstep"><i>2</i><div><b>Valida o rechaza</b><span>Si rechazas, dile por qué</span></div></div>
+          <div class="garr">›</div>
+          <div class="gstep"><i>3</i><div><b>Descarga 1 vez</b><span>Después se bloquea</span></div></div>
+          <div class="garr">›</div>
+          <div class="gstep"><i>4</i><div><b>Imprime y entrega</b><span>Al COT de tu distrito</span></div></div>
+        </div>
+
+        <div class="card">
+          <div class="dhd">
+            <div><h3 id="dTitle"><svg class="ico"><use href="#i-clock"/></svg>Por revisar</h3><p class="desc" id="dNote" style="margin:0"></p></div>
+            <div class="search" style="min-width:240px"><svg class="ico"><use href="#i-search"/></svg><input class="inp" id="dQ" placeholder="Buscar nombre o sección"></div>
+          </div>
           <div class="gx" id="dGrid"></div>
         </div>
       </div>
@@ -697,7 +790,7 @@
 </div>
 
 <!-- Detalle (panel lateral) -->
-<div class="ov" id="ovDet"><div class="modal">
+<div class="ov drw" id="ovDet"><div class="modal">
   <div class="dhead"><button class="x" type="button" onclick="document.getElementById('ovDet').classList.remove('show')" aria-label="Cerrar">✕</button><h3 id="dName"></h3><div id="dSub"></div></div>
   <div class="dbody">
     <div class="det"><div class="ph" id="dPh"></div><div class="kv" id="dKv"></div></div>
@@ -705,6 +798,12 @@
     <img class="gimg" id="dGaf" alt="Gafete">
     <div id="dBtns"></div>
   </div>
+</div></div>
+
+<!-- Gafete (distrital) -->
+<div class="ov drw" id="ovGaf"><div class="modal">
+  <div class="dhead"><button class="x" type="button" onclick="cerrarGaf()" aria-label="Cerrar">✕</button><h3 id="gName"></h3><div id="gSub"></div></div>
+  <div class="dbody" id="gBody"></div>
 </div></div>
 
 <!-- Progreso / genérico -->
@@ -780,7 +879,11 @@ function iniciar(){
   $("meAv").textContent = (me.nombre || me.usuario).charAt(0).toUpperCase(); $("meName").textContent = me.nombre || me.usuario;
   $("meRol").textContent = (me.rol === "ADMIN" ? "Administrador" : "Distrital") + " · " + (me.distrito === "TODOS" ? "Todos los distritos" : "Distrito " + d2(me.distrito));
   $("hola").textContent = "Hola, " + String(me.nombre || me.usuario).split(" ")[0] + " 👋";
-  if (me.distrito !== "TODOS") $("disTitle").textContent = "Gafetes del Distrito " + d2(me.distrito);
+  if (me.distrito !== "TODOS"){
+    $("disHola").textContent = "Hola, " + String(me.nombre || me.usuario).split(" ")[0] + " 👋";
+    $("disTag").textContent = "Distrito " + d2(me.distrito) + " · " + (me.municipio || DISTRITOS[me.distrito] || "");
+    $("disSub").textContent = "Aquí te llegan los gafetes de los COT del Distrito " + d2(me.distrito) + ". Revísalos, valida o rechaza, y descarga cada uno una sola vez para imprimirlo.";
+  }
   const esAdmin = me.rol === "ADMIN";
   $("who").innerHTML = `${esc(me.nombre || me.usuario)} <span class="rol">${esAdmin ? "ADMIN" : "DISTRITAL"}</span> <span class="rol">${me.distrito === "TODOS" ? "Todos los distritos" : "Distrito " + d2(me.distrito)}</span>`;
   document.querySelectorAll(".tab.adm").forEach(t => t.style.display = esAdmin ? "" : "none");
@@ -789,6 +892,7 @@ function iniciar(){
   const fd = $("fd"); fd.innerHTML = "";
   if (me.distrito === "TODOS"){ fd.innerHTML = `<option value="">Todos los distritos</option>` + Object.keys(DISTRITOS).map(d => `<option value="${d}">Distrito ${d2(d)} · ${DISTRITOS[d]}</option>`).join(""); }
   else { fd.innerHTML = `<option value="${me.distrito}">Distrito ${d2(me.distrito)} · ${DISTRITOS[me.distrito] || ""}</option>`; fd.disabled = true; }
+  $("fDto").innerHTML = $("fd").innerHTML; $("fDto").disabled = $("fd").disabled;
   $("uD").innerHTML = Object.keys(DISTRITOS).map(d => `<option value="${d}">Distrito ${d2(d)} · cabecera ${DISTRITOS[d]}</option>`).join("") + `<option value="TODOS">Todos los distritos (solo admin)</option>`;
   llenarMunicipios();
   cargar();
@@ -846,7 +950,7 @@ function pintarResumen(){
   $("sols").querySelectorAll("tr").forEach(tr => tr.onclick = () => detalle(tr.dataset.c));
   anim($("kTot"), base.length); anim($("kOk"), ok); anim($("kP"), base.length - ok); anim($("kPct"), pct, "%");
   setTimeout(() => $("ringArc").style.strokeDashoffset = 314 - 314 * pct / 100, 80);
-  badge("nbRev", n("rev")); 
+  badge("nbRev", n("rev")); pintarFlujo();
   const ds = me.distrito === "TODOS" ? Object.keys(DISTRITOS).map(Number) : [Number(me.distrito)];
   $("dists").innerHTML = ds.map((d, k) => {
     const t = base.filter(i => i.distrito === d).length, o = base.filter(i => i.distrito === d && i.reg).length, p = t ? Math.round(o*100/t) : 0;
@@ -860,7 +964,40 @@ function pintarResumen(){
   $("recent").querySelectorAll("tr").forEach(tr => tr.onclick = () => detalle(tr.dataset.c));
 }
 function badge(id, n){ const b = $(id); if (!b) return; b.textContent = n > 99 ? "99+" : n; b.classList.toggle("show", n > 0); }
-document.querySelectorAll("[data-go]").forEach(el => el.onclick = () => { $("fd").value = me && me.distrito !== "TODOS" ? me.distrito : ""; $("q").value = ""; setEstado(el.dataset.go); irA("pList"); });
+// ---- Buscador de estatus en el Resumen ----
+let fEst = "todos";
+const FNOM = { todos:"Todos los estados", p:"Sin gafete", rev:"Por revisar", val:"Validados", des:"Descargados", rec:"Rechazados" };
+function tracker(i){
+  const lab = ["Sin gafete", "Enviado", "Validado", "Descargado"];
+  const pos = { p:0, rev:1, rec:1, val:2, des:3 }[i.ek] ?? 0;
+  return `<div class="trk">${lab.map((l, k) => {
+    let c = k < pos ? "ok" : k === pos ? (i.ek === "rec" ? "bad" : i.ek === "des" ? "fin" : i.ek === "p" ? "cur" : "now") : "";
+    if (k === 0 && i.ek !== "p") c = "ok";
+    if (i.ek === "rec" && k === 1) l = "Rechazado";
+    if (i.ek === "rev" && k === 1) l = "Por revisar";
+    return `<div class="s ${c}"><i>${c === "ok" ? "✓" : c === "bad" ? "✕" : ""}</i><small>${l}</small></div>`;
+  }).join("")}</div>`;
+}
+function pintarFlujo(){
+  if (!DATA) return;
+  document.querySelectorAll("[data-go]").forEach(el => el.classList.toggle("sel", el.dataset.go === fEst));
+  $("fSelTxt").textContent = FNOM[fEst]; $("fClr").style.display = fEst === "todos" ? "none" : "";
+  const q = $("fQ").value.trim().toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, ""), d = $("fDto").value;
+  const list = items.filter(i => !i.fuera && (fEst === "todos" || (fEst === "p" ? !i.reg : i.ek === fEst)) && (!d || i.distrito === Number(d)))
+    .filter(i => !q || q.split(" ").every(w => ((i.reg ? i.reg.nombres + " " + i.reg.apellidos : "") + " " + i.nombre + " " + i.curp + " " + i.seccion).toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, "").includes(w)))
+    .sort((a, b) => a.distrito - b.distrito || String(a.nombre).localeCompare(String(b.nombre)));
+  const max = 25;
+  $("fList").innerHTML = list.slice(0, max).map((i, k) => { const nom = i.reg ? i.reg.nombres + " " + i.reg.apellidos : i.nombre;
+      return `<div class="frow k-${i.ek}" data-c="${esc(i.curp)}" style="--i:${k}"><div class="person"><div class="pav">${esc(iniciales(nom))}</div><div style="min-width:0"><div class="nm">${esc(nom)}</div><div class="sm">${i.reg ? "Enviado " + esc(haceCuanto(i.reg.fecha)) : "No ha hecho su gafete"}</div></div></div><span class="loc">Dtto ${d2(i.distrito)} · ${esc(i.seccion || "—")}</span>${tracker(i)}<div>${TAGS[i.ek]}</div></div>`; }).join("")
+    || `<div class="empty"><span class="big">🔍</span>No hay COT con ese filtro.</div>`;
+  $("fList").innerHTML += list.length > max ? `<div class="fmore"><span class="note">Mostrando ${max} de ${list.length.toLocaleString("es-MX")}.</span><button class="btn btn-sec" id="fAll" type="button">Ver todos en la lista</button></div>` : "";
+  $("fList").querySelectorAll(".frow").forEach(r => r.onclick = () => detalle(r.dataset.c));
+  if ($("fAll")) $("fAll").onclick = () => { $("fd").value = d; $("q").value = $("fQ").value; setEstado(fEst); irA("pList"); };
+}
+document.querySelectorAll("[data-go]").forEach(el => el.onclick = () => { fEst = fEst === el.dataset.go ? "todos" : el.dataset.go; pintarFlujo(); $("fList").scrollIntoView({ behavior:"smooth", block:"nearest" }); });
+$("fClr").onclick = () => { fEst = "todos"; pintarFlujo(); };
+let fqT; $("fQ").addEventListener("input", () => { clearTimeout(fqT); fqT = setTimeout(pintarFlujo, 180); });
+$("fDto").onchange = pintarFlujo;
 
 // ================== LISTA ==================
 function filtrar(){
@@ -971,11 +1108,11 @@ async function revisar(i, decision, motivo){
   const r = await api({ action:"revisar", curp:i.curp, decision, motivo:motivo || "" });
   if (!r.ok){ toast(r.error); return false; }
   toast(decision === "VALIDAR" ? "✅ Gafete validado" : "Gafete rechazado; el COT verá el motivo al entrar");
-  $("ovDet").classList.remove("show"); closeMsg(); cargar(); return true;
+  $("ovDet").classList.remove("show"); $("ovGaf").classList.remove("show"); closeMsg(); cargar(); return true;
 }
 function pedirRechazo(i){
   const nom = i.reg.nombres + " " + i.reg.apellidos;
-  msg(`<h3>Rechazar gafete</h3><p class="note" style="margin:2px 0 6px">${esc(nom)} verá este motivo cuando entre con su CURP y podrá hacerlo de nuevo.</p>
+  msg(`<div class="ctr k-rec"><div class="bigIco">✋</div></div><h3 style="text-align:center">Rechazar gafete</h3><p class="note" style="margin:2px 0 6px">${esc(nom)} verá este motivo cuando entre con su CURP y podrá hacerlo de nuevo.</p>
     <div class="motivos" id="mots">${MOTIVOS.map(m => `<button type="button">${esc(m)}</button>`).join("")}</div>
     <label class="l">Motivo (puedes escribirlo o elegir uno)</label><textarea class="inp" id="motTxt" rows="3" maxlength="300" placeholder="Ej. Recorta bien tu INE a las esquinas"></textarea>
     <div class="mb" style="margin-top:12px"><button class="btn btn-sec" type="button" onclick="closeMsg()">Cancelar</button><button class="btn btn-danger" id="motGo" type="button">Rechazar y avisar al COT</button></div>`);
@@ -998,25 +1135,46 @@ async function descargarPdf(i){
 }
 
 // ================== VISTA DEL DISTRITAL ==================
+const DINFO = {
+  rev:{ t:"Por revisar", ic:"i-clock", n:"Abre cada gafete y revisa que la foto se vea bien, el nombre esté correcto y la INE esté bien recortada." },
+  val:{ t:"Por descargar", ic:"i-down", n:"Ya los validaste. Descarga cada uno para imprimirlo: <b>solo se puede una vez</b>." },
+  des:{ t:"Descargados", ic:"i-check", n:"Ya los tienes. Si necesitas bajar uno otra vez, tócalo y pídeselo al administrador." },
+  rec:{ t:"Rechazados", ic:"i-x", n:"El COT ya ve el motivo. Cuando lo corrija, regresa solo a <b>Por revisar</b>." }
+};
+function haceCuanto(f){
+  const d = new Date(String(f).replace(" ", "T")); if (isNaN(d)) return f || "";
+  const m = Math.round((Date.now() - d) / 60000);
+  if (m < 1) return "ahora"; if (m < 60) return `hace ${m} min`; const h = Math.round(m / 60); if (h < 24) return `hace ${h} h`;
+  const dd = Math.round(h / 24); return dd === 1 ? "ayer" : `hace ${dd} días`;
+}
+function setDis(e){
+  dEstado = e;
+  document.querySelectorAll("#dKpis .kpi").forEach(k => k.classList.toggle("sel", k.dataset.de === e));
+  document.querySelectorAll(".tab.dis").forEach(t => t.classList.toggle("on", t.dataset.de === e && $("pDis").classList.contains("on")));
+  pintarDistrital();
+}
 function pintarDistrital(){
   const regs = items.filter(i => i.reg), cnt = e => regs.filter(i => i.ek === e).length;
-  const tot = DATA.totalBase || 0, recib = regs.length;
-  anim($("dTot"), tot); anim($("dRecib"), regs.length); anim($("dFalt"), Math.max(0, tot - recib)); anim($("dRevN"), cnt("rev"));
-  badge("nbDis", cnt("rev"));
-  $("dcRev").textContent = cnt("rev"); $("dcVal").textContent = cnt("val"); $("dcDes").textContent = cnt("des"); $("dcRec").textContent = cnt("rec");
-  $("dNote").innerHTML = {
-    rev:"Revisa cada gafete: que la foto se vea bien, el nombre esté correcto y la INE esté bien recortada. <b>Valídalo</b> o <b>recházalo</b> con el motivo.",
-    val:"Ya validados. <b>Cada gafete se puede descargar una sola vez</b> para imprimirlo; después se bloquea.",
-    des:"Ya descargados. Si necesitas volver a descargar uno, tócalo y <b>solicítaselo al administrador</b>.",
-    rec:"Rechazados. El COT ya ve el motivo y, cuando lo corrija, el gafete regresa a <b>Por revisar</b>."
-  }[dEstado];
-  const list = regs.filter(i => i.ek === dEstado).sort((a, b) => (a.reg.fecha < b.reg.fecha ? -1 : 1));
-  const btn = i => ({ rev:`<button class="gb" type="button">Revisar</button>`, val:`<button class="gb ok" type="button">⬇️ Descargar PDF</button>`,
-    des: i.reg.permiso ? `<button class="gb" type="button">⬇️ Descargar otra vez</button>` : `<button class="gb" type="button">🔒 Ya descargado</button>`,
+  const tot = DATA.totalBase || 0, recib = regs.length, pct = tot ? Math.min(100, Math.round(recib * 100 / tot)) : 0;
+  anim($("dTot"), tot); anim($("dRecib"), recib); anim($("dFalt"), Math.max(0, tot - recib)); anim($("dPct"), pct, "%");
+  setTimeout(() => $("dRing").style.strokeDashoffset = 314 - 314 * pct / 100, 80);
+  ["rev","val","des","rec"].forEach(e => $("dc" + e.charAt(0).toUpperCase() + e.slice(1)).textContent = cnt(e));
+  badge("nbDis", cnt("rev")); badge("nbDisV", cnt("val"));
+  const inf = DINFO[dEstado];
+  $("dTitle").innerHTML = `<svg class="ico"><use href="#${inf.ic}"/></svg>${inf.t}`; $("dNote").innerHTML = inf.n;
+  const q = ($("dQ").value || "").trim().toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const list = regs.filter(i => i.ek === dEstado).filter(i => !q || (i.reg.nombres + " " + i.reg.apellidos + " " + i.seccion).toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, "").includes(q))
+                   .sort((a, b) => (a.reg.fecha < b.reg.fecha ? -1 : 1));
+  const btn = i => ({ rev:`<button class="gb" type="button"><svg class="ico"><use href="#i-search"/></svg>Revisar</button>`,
+    val:`<button class="gb ok" type="button"><svg class="ico"><use href="#i-down"/></svg>Descargar</button>`,
+    des: i.reg.permiso ? `<button class="gb" type="button"><svg class="ico"><use href="#i-down"/></svg>Descargar otra vez</button>` : `<button class="gb" type="button"><svg class="ico"><use href="#i-lock"/></svg>Ya descargado</button>`,
     rec:`<div class="mot">${esc(i.reg.motivo)}</div>` })[i.ek];
-  $("dGrid").innerHTML = list.map((i, k) => `<div class="gc ${i.ek}${i.reg.permiso ? " perm" : ""}" data-c="${esc(i.curp)}" style="animation-delay:${Math.min(k, 20) * 35}ms"><div class="th"><span class="spinner dark"></span></div>
-    <div class="nm">${esc(i.reg.nombres + " " + i.reg.apellidos)}</div><div class="sm">Secc. ${esc(i.seccion)} · ${esc(i.reg.fecha)}${i.reg.solicitud ? " · solicitado" : ""}</div>${btn(i)}</div>`).join("")
-    || `<div class="empty" style="grid-column:1/-1"><span class="big">${dEstado === "rev" ? "🎉" : "🪪"}</span>${dEstado === "rev" ? "¡Todo al día! No tienes gafetes por revisar." : "No hay gafetes aquí."}</div>`;
+  const reciente = f => { const d = new Date(String(f).replace(" ", "T")); return !isNaN(d) && Date.now() - d < 864e5; };
+  $("dGrid").innerHTML = list.map((i, k) => `<div class="gc ${i.ek}${i.reg.permiso ? " perm" : ""}${i.ek === "rev" && reciente(i.reg.fecha) ? " nuevo" : ""}" data-c="${esc(i.curp)}" style="animation-delay:${Math.min(k, 20) * 35}ms">
+      <div class="th"><span class="spinner dark"></span></div>
+      <div class="nm">${esc(i.reg.nombres + " " + i.reg.apellidos)}</div>
+      <div class="meta"><span class="loc">Secc. ${esc(i.seccion)}</span><span class="ago">${esc(haceCuanto(i.ek === "des" ? i.reg.ultDescarga : i.reg.fecha))}</span></div>${btn(i)}</div>`).join("")
+    || `<div class="empty" style="grid-column:1/-1"><span class="big">${q ? "🔍" : dEstado === "rev" ? "🎉" : "🪪"}</span>${q ? "No encontré a nadie con esa búsqueda." : dEstado === "rev" ? "¡Todo al día! No tienes gafetes por revisar." : dEstado === "val" ? "No tienes gafetes pendientes de descargar." : "No hay gafetes aquí."}</div>`;
   $("dGrid").querySelectorAll(".gc").forEach(el => el.onclick = () => abrirGafete(items.find(x => x.curp === el.dataset.c)));
   cargarMinis();
 }
@@ -1031,41 +1189,64 @@ function cargarMinis(){
   miniObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ miniObs.unobserve(e.target); carga(e.target); } }), { rootMargin:"200px" });
   $("dGrid").querySelectorAll(".gc").forEach(el => miniObs.observe(el));
 }
-$("dChips").onclick = e => { const c = e.target.closest(".chip"); if (!c) return; dEstado = c.dataset.e; $("dChips").querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === c)); pintarDistrital(); };
+$("dKpis").onclick = e => { const k = e.target.closest(".kpi"); if (k) setDis(k.dataset.de); };
+let dqT; $("dQ").addEventListener("input", () => { clearTimeout(dqT); dqT = setTimeout(pintarDistrital, 180); });
+function cerrarGaf(){ $("ovGaf").classList.remove("show"); }
 async function abrirGafete(i){
   if (!i) return;
   const R = i.reg, nom = R.nombres + " " + R.apellidos;
+  $("gName").textContent = nom; $("gSub").innerHTML = TAGS[i.ek] + ` <span class="tag" style="--c:#fff;--bgc:rgba(255,255,255,.18)">Secc. ${esc(i.seccion)}</span>`;
+  const vis = `<div id="gVis"><div class="skel" style="height:220px"></div></div>`;
+  let h = "";
   if (i.ek === "des" && !R.permiso){
-    msg(`<div class="lockIco">🔒</div><h3 style="text-align:center">Este gafete ya se descargó</h3>
-      <p class="note" style="text-align:center">El gafete de <b>${esc(nom)}</b> ya se descargó el ${esc(R.ultDescarga)}. Para descargarlo otra vez, <b>solicítaselo al administrador</b>.</p>
-      ${R.solicitud ? `<p class="note" style="text-align:center;color:#7c3aed;font-weight:700">Ya lo solicitaste (${esc(R.solicitud)}). Espera la autorización.</p>` : ""}
-      <div class="mb" style="margin-top:12px"><button class="btn btn-sec" type="button" onclick="closeMsg()">Cerrar</button><button class="btn btn-main" id="solGo" type="button">${R.solicitud ? "Volver a solicitar" : "Solicitar"}</button></div>`);
-    $("solGo").onclick = async () => {
-      busy($("solGo"), true, "Enviando...");
-      try { const r = await api({ action:"solicitarDescarga", curp:i.curp }); if (!r.ok) throw new Error(r.error); toast("Solicitud enviada al administrador"); closeMsg(); cargar(); } catch(e){ if (e.message !== "sesion") toast(e.message); }
-      busy($("solGo"), false);
-    };
-    return;
+    h = `<div class="ctr k-des"><div class="bigIco">🔒</div><h3>Este gafete ya se descargó</h3>
+      <p class="note">Lo descargaste ${esc(haceCuanto(R.ultDescarga))} (${esc(R.ultDescarga)}). Cada gafete se descarga una sola vez.</p>
+      <div class="warnBox">Si lo perdiste o necesitas imprimirlo otra vez, <b>solicítaselo al administrador</b>. Cuando te dé permiso, aquí te aparecerá el botón para descargarlo.</div>
+      ${R.solicitud ? `<p class="note" style="color:var(--c-sol);font-weight:700">✓ Ya lo solicitaste ${esc(haceCuanto(R.solicitud))}. Espera la autorización.</p>` : ""}
+      <div class="mb"><button class="btn btn-main full" id="solGo" type="button"><svg class="ico"><use href="#i-send"/></svg>${R.solicitud ? "Volver a solicitar" : "Solicitar al administrador"}</button><button class="btn btn-sec full" type="button" onclick="cerrarGaf()">Cerrar</button></div></div>`;
+  } else if (i.ek === "rev"){
+    h = `${vis}<div class="sec">Revisa antes de validar</div>
+      <div class="chk" id="gChk">
+        <label><input type="checkbox"><span class="bx">✓</span><span>La foto se ve bien<small>Se ve su cara, con luz y sin borrar</small></span></label>
+        <label><input type="checkbox"><span class="bx">✓</span><span>El nombre está correcto<small>Completo y bien escrito</small></span></label>
+        <label><input type="checkbox"><span class="bx">✓</span><span>La INE está bien recortada<small>Se ve completa, derecha y se puede leer</small></span></label>
+      </div>
+      <div class="mb"><button class="btn btn-danger" id="gRej" type="button"><svg class="ico"><use href="#i-x"/></svg>Rechazar</button><button class="btn btn-ok" id="gVal" type="button" disabled><svg class="ico"><use href="#i-check"/></svg>Validar</button></div>
+      <p class="hint" id="gHint">Marca las 3 casillas para poder validar.</p>`;
+  } else if (i.ek === "val" || i.ek === "des"){
+    h = `${vis}<div class="warnBox">⚠️ <b>Solo puedes descargarlo ${i.ek === "des" ? "otra vez porque el administrador te dio permiso" : "una vez"}.</b> Después se bloquea. Guárdalo bien e imprímelo en <b>carta, horizontal, a color y tamaño real</b>.</div>
+      <div class="mb"><button class="btn btn-main full" id="gDown" type="button"><svg class="ico"><use href="#i-down"/></svg>Descargar PDF para imprimir</button>${i.ek === "val" ? `<button class="btn btn-danger full" id="gRej" type="button">Me equivoqué, rechazarlo</button>` : ""}</div>`;
+  } else {
+    h = `${vis}<div class="warnBox" style="background:var(--c-recbg);border-color:#f2c6ce;color:#8a1c1c"><b>Motivo del rechazo:</b> ${esc(R.motivo)}<br><small>Rechazado ${esc(haceCuanto(R.fechaRev))}. Cuando el COT lo corrija, regresa a “Por revisar”.</small></div>
+      <button class="btn btn-sec" style="width:100%" type="button" onclick="cerrarGaf()">Cerrar</button>`;
   }
-  const est = { rev:"Por revisar", val:"Validado · listo para descargar", des:"Con permiso para descargar otra vez", rec:"Rechazado" }[i.ek];
-  let b = "";
-  if (i.ek === "rev") b = `<button class="btn btn-danger" id="gRej" type="button">Rechazar</button><button class="btn btn-ok" id="gVal" type="button"><svg class="ico"><use href="#i-check"/></svg>Validar</button>`;
-  if (i.ek === "val" || i.ek === "des") b = `<button class="btn btn-main full" id="gDown" type="button"><svg class="ico"><use href="#i-down"/></svg>Descargar PDF para imprimir</button>` + (i.ek === "val" ? `<button class="btn btn-danger full" id="gRej" type="button">Rechazar</button>` : "");
-  if (i.ek === "rec") b = `<div class="note full" style="background:#fdecec;color:#8a1c1c;padding:10px;border-radius:10px"><b>Motivo:</b> ${esc(R.motivo)}</div>`;
-  msg(`<h3>${esc(nom)}</h3><div class="sm">${TAGS[i.ek]} · Secc. ${esc(i.seccion)} · ${esc(est)}</div>
-    <div id="gVis"><div class="loading"><span class="spinner dark"></span> Cargando gafete...</div></div>
-    <div class="mb">${b}<button class="btn btn-sec full" type="button" onclick="closeMsg()">Cerrar</button></div>`);
-  if ($("gVal")) $("gVal").onclick = async () => { busy($("gVal"), true, "Validando..."); await revisar(i, "VALIDAR"); busy($("gVal"), false); };
+  $("gBody").innerHTML = h; $("ovGaf").classList.add("show"); $("gBody").scrollTop = 0;
+  if ($("gChk")) $("gChk").onchange = () => { const ok = [...$("gChk").querySelectorAll("input")].every(x => x.checked); $("gVal").disabled = !ok; $("gHint").textContent = ok ? "¡Listo! Ya puedes validarlo." : "Marca las 3 casillas para poder validar."; };
+  if ($("gVal")) $("gVal").onclick = async () => { busy($("gVal"), true, "Validando..."); if (await revisar(i, "VALIDAR")) cerrarGaf(); busy($("gVal"), false); };
   if ($("gRej")) $("gRej").onclick = () => pedirRechazo(i);
-  if ($("gDown")) $("gDown").onclick = async () => {
-    if (!confirm("Solo puedes descargar este gafete UNA vez. Después se bloquea y tendrías que pedírselo al administrador.\n\n¿Descargarlo ahora?")) return;
-    busy($("gDown"), true, "Descargando...");
-    try { await descargarPdf(i); toast("Gafete descargado"); closeMsg(); cargar(); }
-    catch(e){ if (e.message !== "sesion") toast(e.message); if (e.bloqueado){ closeMsg(); cargar(); } }
-    busy($("gDown"), false);
+  if ($("solGo")) $("solGo").onclick = async () => {
+    busy($("solGo"), true, "Enviando...");
+    try { const r = await api({ action:"solicitarDescarga", curp:i.curp }); if (!r.ok) throw new Error(r.error); toast("Solicitud enviada al administrador"); cerrarGaf(); cargar(); } catch(e){ if (e.message !== "sesion") toast(e.message); }
+    busy($("solGo"), false);
   };
-  try { const v = await archivo(i.curp, "vista"); if ($("gVis")) $("gVis").innerHTML = `<img class="vista" src="data:image/jpeg;base64,${v}" alt="" draggable="false">`; }
-  catch(e){ if ($("gVis")) $("gVis").innerHTML = `<div class="empty">No se pudo cargar la vista.</div>`; }
+  if ($("gDown")) $("gDown").onclick = () => confirmarDescarga(i);
+  if ($("gVis")){
+    try { const v = await archivo(i.curp, "vista"); if ($("gVis")) $("gVis").innerHTML = `<img class="vista" src="data:image/jpeg;base64,${v}" alt="" draggable="false">`; }
+    catch(e){ if ($("gVis")) $("gVis").innerHTML = `<div class="empty">No se pudo cargar la vista.</div>`; }
+  }
+}
+function confirmarDescarga(i){
+  const nom = i.reg.nombres + " " + i.reg.apellidos;
+  msg(`<div class="ctr k-rev"><div class="bigIco">⬇️</div><h3>¿Descargar ahora?</h3>
+    <p class="note">Vas a descargar el gafete de <b>${esc(nom)}</b>.</p>
+    <div class="warnBox">Solo se puede descargar <b>una vez</b>. Después se bloquea y tendrías que pedírselo al administrador.</div>
+    <div class="mb"><button class="btn btn-sec" type="button" onclick="closeMsg()">Todavía no</button><button class="btn btn-main" id="cdGo" type="button"><svg class="ico"><use href="#i-down"/></svg>Sí, descargar</button></div></div>`);
+  $("cdGo").onclick = async () => {
+    busy($("cdGo"), true, "Descargando...");
+    try { await descargarPdf(i); closeMsg(); cerrarGaf(); toast("Gafete descargado · guárdalo bien"); cargar(); }
+    catch(e){ if (e.message !== "sesion") toast(e.message); if (e.bloqueado){ closeMsg(); cerrarGaf(); cargar(); } }
+    busy($("cdGo"), false);
+  };
 }
 document.addEventListener("contextmenu", e => { if (e.target.closest("#pDis, #ovMsg, .gc, .vista")) e.preventDefault(); });
 
@@ -1422,13 +1603,16 @@ $("bShare").onclick = async () => {
 };
 
 // ================== PESTAÑAS ==================
-function irA(p){
-  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.p === p));
+function irA(p, de){
+  if (de) dEstado = de;
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.p === p && (!t.dataset.de || t.dataset.de === dEstado)));
   document.querySelectorAll(".pane").forEach(x => x.classList.toggle("on", x.id === p));
   if (p === "pUsr") cargarUsuarios();
   if (p === "pList" && DATA) pintarLista();
+  if (p === "pDis" && DATA){ document.querySelectorAll("#dKpis .kpi").forEach(k => k.classList.toggle("sel", k.dataset.de === dEstado)); pintarDistrital(); }
+  window.scrollTo({ top:0, behavior:"smooth" });
 }
-$("tabs").onclick = e => { const t = e.target.closest(".tab"); if (t) irA(t.dataset.p); };
+$("tabs").onclick = e => { const t = e.target.closest(".tab"); if (t) irA(t.dataset.p, t.dataset.de); };
 
 // ================== INICIO ==================
 (function(){
