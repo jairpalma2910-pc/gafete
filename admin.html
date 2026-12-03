@@ -557,7 +557,7 @@
       <button class="tab adm" data-p="pBase" type="button"><svg class="ico"><use href="#i-db"/></svg><span>Base<small>Lista de COT</small></span></button>
     </nav>
     <div class="foot">
-      <button class="sbtn" id="bShare" type="button"><svg class="ico"><use href="#i-link"/></svg>Link para COT</button>
+      <button class="sbtn" id="bShare" type="button"><svg class="ico"><use href="#i-link"/></svg>Copiar link para COT</button>
       <button class="sbtn" id="bRefresh" type="button"><svg class="ico"><use href="#i-ref"/></svg>Actualizar</button>
       <button class="sbtn" id="bPass" type="button"><svg class="ico"><use href="#i-lock"/></svg>Cambiar contraseña</button>
       <button class="sbtn out" id="bOut" type="button"><svg class="ico"><use href="#i-out"/></svg>Salir</button>
@@ -1591,15 +1591,24 @@ $("bPass").onclick = () => cambiarClave(false);
 const LINK_COT = location.href.split("#")[0].split("?")[0].replace(/admin\.html$/i, "");
 const MSG_COT = `Hola, COT 👋\nHaz tu gafete aquí: ${LINK_COT}\n\nNecesitas tu CURP, tomarte una foto y tomarle foto a tu INE. Tu coordinación distrital lo imprime y te lo entrega.`;
 $("shUrl").value = LINK_COT;
-$("shWa").href = "https://wa.me/?text=" + encodeURIComponent(MSG_COT);
+$("shWa").href = (matchMedia("(pointer:coarse)").matches ? "https://wa.me/?text=" : "https://web.whatsapp.com/send?text=") + encodeURIComponent(MSG_COT);
 async function copiarLink(){
   try { await navigator.clipboard.writeText(LINK_COT); } catch(e){ $("shUrl").select(); document.execCommand("copy"); }
   toast("Link copiado");
 }
 $("shCopy").onclick = copiarLink;
 $("bShare").onclick = async () => {
-  if (navigator.share){ try { await navigator.share({ title:"Gafete COT", text: MSG_COT }); return; } catch(e){ if (e.name === "AbortError") return; } }
-  irA("pRes"); window.scrollTo({ top:0, behavior:"smooth" }); copiarLink();
+  await copiarLink();
+  const movil = matchMedia("(pointer:coarse)").matches;
+  msg(`<div class="ctr k-val"><div class="bigIco">🔗</div><h3>¡Link copiado!</h3>
+    <p class="note">Ya lo puedes pegar donde quieras (Ctrl+V).</p></div>
+    <input class="inp mono" readonly value="${esc(LINK_COT)}" style="margin:12px 0" onclick="this.select()">
+    <div class="mb">
+      <a class="btn waBtn full" href="${movil ? "https://wa.me/?text=" : "https://web.whatsapp.com/send?text="}${encodeURIComponent(MSG_COT)}" target="_blank" rel="noopener">Mandar por WhatsApp${movil ? "" : " Web"}</a>
+      <button class="btn btn-sec" id="lkCopy" type="button">Copiar otra vez</button>
+      <button class="btn btn-sec" type="button" onclick="closeMsg()">Cerrar</button>
+    </div>`);
+  $("lkCopy").onclick = copiarLink;
 };
 
 // ================== PESTAÑAS ==================
