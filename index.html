@@ -425,6 +425,41 @@
   img,canvas,.flip3d,.regCard{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
   img{pointer-events:none}
   footer{text-align:center;font-size:12px;color:var(--muted);padding:18px 16px 8px}
+  /* ===== Teléfono: más compacto y amplio ===== */
+  @media(max-width:600px){
+    body{padding-bottom:96px}
+    header{padding:14px 14px 34px}
+    header h1{font-size:19px}
+    header p{font-size:12px;margin-top:4px;line-height:1.35}
+    .steps{margin-top:10px;gap:5px} .step{height:5px}
+    .steplabel{font-size:11px;margin-top:6px}
+    .curpChip{margin-top:8px;padding:4px 10px;font-size:11px}
+    .exitBtn{top:12px;right:10px;padding:6px 10px;font-size:12px}
+    main{margin-top:-22px;padding:0 10px;gap:10px}
+    .card{padding:14px 13px;border-radius:14px}
+    section.card{margin-top:10px!important}
+    .card h2{font-size:15.5px;gap:8px}
+    .num{width:24px;height:24px;font-size:12.5px}
+    .card .sub{margin:0 0 10px 32px;font-size:11.5px;line-height:1.35}
+    .field{margin-bottom:9px}
+    .field label{font-size:12px;margin-bottom:4px}
+    .inp{padding:10px 36px 10px 12px;font-size:16px;border-radius:10px;border-width:1.5px}
+    .tick{top:31px;width:20px;height:20px}
+    .switch{font-size:12.5px;padding:2px 0}
+    .ftips{gap:6px;margin-bottom:10px;grid-template-columns:1fr 1fr!important}
+    .ftips div{padding:7px 8px;font-size:11px;gap:6px;border-radius:9px}
+    .ftips span{font-size:15px}
+    .mustCrop{font-size:11.5px!important;padding:9px 10px!important}
+    .btn{padding:12px 12px;font-size:14.5px;border-radius:12px}
+    .btn .ico{font-size:17px}
+    .bar{padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+    .bar .btn{font-size:15.5px;padding:13px}
+    .bar .miss{font-size:11px}
+    .chosen{padding:9px 12px} .chosen .big{font-size:19px}
+    .previewWrap .card{padding:12px}
+    .scene{max-width:300px}
+    .tips{font-size:11.5px}
+  }
 </style>
 </head>
 <body>
