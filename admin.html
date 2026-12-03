@@ -396,6 +396,14 @@
   @media(max-width:980px){.guide{display:none}}
   @media(max-width:760px){.dhd .search{min-width:0;width:100%}.kd .kpi small{display:none}}
 
+  .ejem{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:2px 0 6px}
+  .ej{border-radius:14px;padding:10px;border:2px solid;text-align:center}
+  .ej svg{width:100%;height:auto;border-radius:6px;display:block;margin-bottom:8px}
+  .ej b{display:block;font-size:13px}
+  .ej span{font-size:11.5px;color:var(--muted);line-height:1.35;display:block}
+  .ej.ok{border-color:#bfe6cf;background:var(--c-valbg)} .ej.ok b{color:var(--c-val)}
+  .ej.no{border-color:#f2c6ce;background:var(--c-recbg)} .ej.no b{color:var(--c-rec)}
+
   /* ---- Usuarios ---- */
   .ugrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
   .switch{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:700;cursor:pointer;user-select:none}
@@ -451,7 +459,8 @@
 
   /* ---- Toast ---- */
   .toast{position:fixed;left:50%;bottom:24px;top:auto;transform:translate(-50%,calc(100% + 40px));background:var(--ink);color:#fff;padding:13px 20px;border-radius:16px;font-size:14px;font-weight:700;z-index:90;transition:transform .45s var(--spring);box-shadow:0 14px 34px rgba(0,0,0,.3);max-width:92vw;text-align:center;display:flex;align-items:center;gap:10px}
-  .toast.show{transform:translate(-50%,0)}
+  .toast{opacity:0;visibility:hidden}
+  .toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
   .spinner{width:18px;height:18px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
   .spinner.dark{border-color:#e9e1e4;border-top-color:var(--g2)}
 
@@ -1103,7 +1112,8 @@ async function detalle(curp){
 }
 
 // ================== REVISIÓN Y DESCARGA (distrital y admin) ==================
-const MOTIVOS = ["Recorta bien tu INE", "Tómate la foto otra vez, no se ve bien", "No se ve tu cara en la foto", "La foto está borrosa u oscura", "Tu nombre está mal escrito", "La INE no se lee"];
+const EJ_BIEN = `<svg viewBox="0 0 120 76"><rect x="0" y="0" width="120" height="76" rx="7" fill="#eef1f4"/><rect x="0" y="0" width="120" height="14" rx="7" fill="#b0234a"/><rect x="0" y="8" width="120" height="6" fill="#b0234a"/><rect x="8" y="21" width="30" height="40" rx="3" fill="#8592a6"/><rect x="45" y="24" width="60" height="5" rx="2" fill="#3b3b3b"/><rect x="45" y="34" width="52" height="5" rx="2" fill="#3b3b3b"/><rect x="45" y="44" width="64" height="5" rx="2" fill="#3b3b3b"/><rect x="45" y="54" width="40" height="5" rx="2" fill="#3b3b3b"/></svg>`, EJ_MAL = `<svg viewBox="0 0 120 76"><rect width="120" height="76" fill="#9a6a3c"/><path d="M0 12h120M0 27h120M0 44h120M0 60h120" stroke="#87592f" stroke-width="2"/><g transform="translate(26 16) rotate(-6) scale(.62)"><rect x="0" y="0" width="120" height="76" rx="7" fill="#eef1f4"/><rect x="0" y="0" width="120" height="14" rx="7" fill="#b0234a"/><rect x="0" y="8" width="120" height="6" fill="#b0234a"/><rect x="8" y="21" width="30" height="40" rx="3" fill="#8592a6"/><rect x="45" y="24" width="60" height="5" rx="2" fill="#3b3b3b"/><rect x="45" y="34" width="52" height="5" rx="2" fill="#3b3b3b"/><rect x="45" y="44" width="64" height="5" rx="2" fill="#3b3b3b"/><rect x="45" y="54" width="40" height="5" rx="2" fill="#3b3b3b"/></g><ellipse cx="98" cy="70" rx="16" ry="11" fill="#d9a77f"/></svg>`;
+const MOTIVOS = ["Tu INE trae fondo: recórtala al ras de la credencial", "Faltan tus apellidos o tu nombre está incompleto", "Recorta bien tu INE", "Tómate la foto otra vez, no se ve bien", "No se ve tu cara en la foto", "La foto está borrosa u oscura", "Tu nombre está mal escrito", "La INE no se lee"];
 async function revisar(i, decision, motivo){
   const r = await api({ action:"revisar", curp:i.curp, decision, motivo:motivo || "" });
   if (!r.ok){ toast(r.error); return false; }
@@ -1205,11 +1215,13 @@ async function abrirGafete(i){
       ${R.solicitud ? `<p class="note" style="color:var(--c-sol);font-weight:700">✓ Ya lo solicitaste ${esc(haceCuanto(R.solicitud))}. Espera la autorización.</p>` : ""}
       <div class="mb"><button class="btn btn-main full" id="solGo" type="button"><svg class="ico"><use href="#i-send"/></svg>${R.solicitud ? "Volver a solicitar" : "Solicitar al administrador"}</button><button class="btn btn-sec full" type="button" onclick="cerrarGaf()">Cerrar</button></div></div>`;
   } else if (i.ek === "rev"){
-    h = `${vis}<div class="sec">Revisa antes de validar</div>
+    h = `${vis}<div class="sec">Así debe venir la INE</div>
+      <div class="ejem"><div class="ej ok">${EJ_BIEN}<b>✓ Bien</b><span>Recortada al ras, sin fondo, derecha y se lee</span></div><div class="ej no">${EJ_MAL}<b>✕ Mal</b><span>Se ve la mesa, la mano o el fondo alrededor</span></div></div>
+      <div class="sec">Revisa antes de validar</div>
       <div class="chk" id="gChk">
-        <label><input type="checkbox"><span class="bx">✓</span><span>La foto se ve bien<small>Se ve su cara, con luz y sin borrar</small></span></label>
-        <label><input type="checkbox"><span class="bx">✓</span><span>El nombre está correcto<small>Completo y bien escrito</small></span></label>
-        <label><input type="checkbox"><span class="bx">✓</span><span>La INE está bien recortada<small>Se ve completa, derecha y se puede leer</small></span></label>
+        <label><input type="checkbox"><span class="bx">✓</span><span>La INE va recortada al ras, sin fondo<small>No se ve mesa, mano, tela ni nada alrededor; está completa, derecha y se lee</small></span></label>
+        <label><input type="checkbox"><span class="bx">✓</span><span>La foto está bien presentable<small>De frente, con buena luz, se ve bien su cara, sin gorra ni lentes oscuros</small></span></label>
+        <label><input type="checkbox"><span class="bx">✓</span><span>Sus datos están completos<small>Nombre(s) y los dos apellidos bien escritos, y su sección correcta</small></span></label>
       </div>
       <div class="mb"><button class="btn btn-danger" id="gRej" type="button"><svg class="ico"><use href="#i-x"/></svg>Rechazar</button><button class="btn btn-ok" id="gVal" type="button" disabled><svg class="ico"><use href="#i-check"/></svg>Validar</button></div>
       <p class="hint" id="gHint">Marca las 3 casillas para poder validar.</p>`;

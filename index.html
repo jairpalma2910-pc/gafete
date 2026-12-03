@@ -371,6 +371,14 @@
   .mustCrop{background:#fff4e5;border:1.5px solid #f3c98a;color:#7a4b00;border-radius:12px;padding:11px 13px;font-size:13px;line-height:1.45;margin:-4px 0 14px}
   .hd.pend{background:rgba(243,156,18,.45);box-shadow:0 0 0 2px #f39c12,0 2px 8px rgba(0,0,0,.5);animation:pulseH 1.2s infinite}
   @keyframes pulseH{50%{transform:scale(1.18)}}
+  .scan{position:absolute;inset:0;display:none;align-items:flex-end;justify-content:center;pointer-events:none;overflow:hidden;border-radius:6px}
+  .scan.show{display:flex}
+  .scan i{position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,#2ecc71,transparent);box-shadow:0 0 18px 4px rgba(46,204,113,.6);animation:barrido 1.1s ease-in-out infinite alternate}
+  @keyframes barrido{to{top:calc(100% - 3px)}}
+  .scan span{background:rgba(0,0,0,.7);padding:8px 14px;border-radius:20px;font-size:13px;font-weight:800;margin-bottom:12px}
+  .autoOk{display:none;margin-top:10px;max-width:520px;width:100%;background:rgba(46,204,113,.14);border:1px solid rgba(46,204,113,.5);color:#d8ffe7;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45;text-align:center}
+  .autoOk.show{display:block;animation:fadeIn .3s}
+  .autoOk.no{background:rgba(243,156,18,.14);border-color:rgba(243,156,18,.5);color:#ffe9c4}
   .cropCount{font-size:14px;font-weight:800;margin-top:10px;color:#f39c12}
   .cropCount.ok{color:#2ecc71}
   #cropOk:disabled{opacity:.45}
@@ -615,13 +623,15 @@
   </div>
 </div></div>
 <div class="crop" id="crop">
-  <div class="cropHead"><b>Recorta tu INE</b><span>Arrastra los 4 puntos a las esquinas de tu credencial</span></div>
+  <div class="cropHead"><b>Recorta tu INE</b><span id="cropSub">Arrastra los 4 puntos a las esquinas de tu credencial</span></div>
   <div class="cropStage" id="cropStage">
     <img id="cropImg" alt="">
     <svg id="cropSvg"><polygon id="cropPoly"/></svg>
     <div class="hd" data-i="0"></div><div class="hd" data-i="1"></div><div class="hd" data-i="2"></div><div class="hd" data-i="3"></div>
     <div class="loupe" id="loupe"><i></i></div>
+    <div class="scan" id="cropScan"><i></i><span>✨ Buscando tu credencial…</span></div>
   </div>
+  <div class="autoOk" id="cropAuto"></div>
   <div class="cropCount" id="cropCount"></div>
   <div class="cropMsg" id="cropMsg"></div>
   <div class="cropBtns">
@@ -1051,16 +1061,178 @@ function recortarINE(src, guia){
 }
 // ===== Editor de recorte de la INE (4 esquinas + corrección de perspectiva) =====
 let cropSrc = null, cropPts = [];
+// ===== Detección automática de la credencial (sin librerías) =====
+// Devuelve 4 esquinas normalizadas [[x,y] TL, TR, BR, BL] o null.
+function detectarINE(src){
+  const M = 420, sc = Math.min(1, M / Math.max(src.width, src.height));
+  const W = Math.max(8, Math.round(src.width * sc)), H = Math.max(8, Math.round(src.height * sc)), N = W * H;
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d", { willReadFrequently:true }); g.drawImage(src, 0, 0, W, H);
+  const px = g.getImageData(0, 0, W, H).data;
+  // Desenfoque (caja) por canal
+  const blur = (s, R) => {
+    const t = new Float32Array(N), o = new Float32Array(N), k = 2*R + 1;
+    for (let y = 0; y < H; y++){ let acc = 0; const row = y*W;
+      for (let x = -R; x <= R; x++) acc += s[row + Math.min(W-1, Math.max(0, x))];
+      for (let x = 0; x < W; x++){ t[row + x] = acc / k; acc += s[row + Math.min(W-1, x + R + 1)] - s[row + Math.max(0, x - R)]; } }
+    for (let x = 0; x < W; x++){ let acc = 0;
+      for (let y = -R; y <= R; y++) acc += t[Math.min(H-1, Math.max(0, y))*W + x];
+      for (let y = 0; y < H; y++){ o[y*W + x] = acc / k; acc += t[Math.min(H-1, y + R + 1)*W + x] - t[Math.max(0, y - R)*W + x]; } }
+    return o;
+  };
+  const ch = [0, 1, 2].map(cc => { const a = new Float32Array(N); for (let i = 0; i < N; i++) a[i] = px[i*4 + cc]; return blur(blur(a, 1), 1); });
+  // Sobel a color: se toma el canal con el cambio más fuerte
+  const mag = new Float32Array(N), ang = new Float32Array(N);
+  for (let y = 1; y < H-1; y++) for (let x = 1; x < W-1; x++){
+    const i = y*W + x; let bm = 0, bx = 0, by = 0;
+    for (let cc = 0; cc < 3; cc++){
+      const a = ch[cc];
+      const gx = -a[i-W-1] - 2*a[i-1] - a[i+W-1] + a[i-W+1] + 2*a[i+1] + a[i+W+1];
+      const gy = -a[i-W-1] - 2*a[i-W] - a[i-W+1] + a[i+W-1] + 2*a[i+W] + a[i+W+1];
+      const m = gx*gx + gy*gy; if (m > bm){ bm = m; bx = gx; by = gy; }
+    }
+    mag[i] = Math.sqrt(bm); ang[i] = Math.atan2(by, bx);
+  }
+  // Supresión de no máximos (bordes finos)
+  const edge = new Uint8Array(N);
+  const vals = []; for (let i = 0; i < N; i += 7) if (mag[i] > 0) vals.push(mag[i]);
+  vals.sort((p, q) => p - q);
+  const p88 = vals[Math.floor(vals.length * 0.88)] || 40, p99 = vals[Math.floor(vals.length * 0.99)] || 100;
+  const thr = Math.max(18, Math.min(p88, p99 * 0.3));
+  for (let y = 2; y < H-2; y++) for (let x = 2; x < W-2; x++){
+    const i = y*W + x, m = mag[i]; if (m < thr) continue;
+    let t = ang[i] * 180 / Math.PI; if (t < 0) t += 180;
+    let d = t < 22.5 || t >= 157.5 ? 1 : t < 67.5 ? W + 1 : t < 112.5 ? W : W - 1;
+    if (m >= mag[i + d] && m >= mag[i - d]) edge[i] = 1;
+  }
+  // Hough guiado por la dirección del gradiente
+  const D = Math.ceil(Math.hypot(W, H)), NR = 2*D + 1, NT = 180;
+  const acc = new Float32Array(NT * NR), COS = new Float32Array(NT), SIN = new Float32Array(NT);
+  for (let t = 0; t < NT; t++){ COS[t] = Math.cos(t * Math.PI / 180); SIN[t] = Math.sin(t * Math.PI / 180); }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){
+    const i = y*W + x; if (!edge[i]) continue;
+    let t0 = Math.round(ang[i] * 180 / Math.PI); if (t0 < 0) t0 += 180;
+    for (let dt = -5; dt <= 5; dt++){
+      const t = ((t0 + dt) % 180 + 180) % 180;
+      const r = Math.round(x * COS[t] + y * SIN[t]) + D;
+      acc[t * NR + r] += 1;
+    }
+  }
+  // Picos
+  const peaks = [];
+  let mx = 0; for (let k = 0; k < acc.length; k++) if (acc[k] > mx) mx = acc[k];
+  const minV = Math.max(18, mx * 0.12);
+  for (let t = 0; t < NT; t++) for (let r = 0; r < NR; r++){
+    const v = acc[t*NR + r]; if (v < minV) continue;
+    let ok = true;
+    for (let dt = -4; dt <= 4 && ok; dt++) for (let dr = -6; dr <= 6; dr++){
+      if (!dt && !dr) continue;
+      let tt = t + dt, rr = r + dr;
+      if (tt < 0){ tt += 180; rr = 2*D - rr; } else if (tt >= 180){ tt -= 180; rr = 2*D - rr; }
+      if (rr < 0 || rr >= NR) continue;
+      const w = acc[tt*NR + rr]; if (w > v || (w === v && (dt < 0 || (dt === 0 && dr < 0)))){ ok = false; break; }
+    }
+    if (ok) peaks.push({ t: t * Math.PI / 180, r: r - D, v });
+  }
+  peaks.sort((p, q) => q.v - p.v);
+  const L = peaks.slice(0, 40);
+  if (L.length < 4) return null;
+  // Utilidades geométricas
+  const inter = (l1, l2) => {
+    const a1 = Math.cos(l1.t), b1 = Math.sin(l1.t), a2 = Math.cos(l2.t), b2 = Math.sin(l2.t), det = a1*b2 - a2*b1;
+    if (Math.abs(det) < 1e-6) return null;
+    return [(l1.r*b2 - l2.r*b1) / det, (a1*l2.r - a2*l1.r) / det];
+  };
+  const angDiff = (p, q) => { let d = Math.abs(p - q) % Math.PI; return Math.min(d, Math.PI - d); };
+  const dil = (x, y) => { x = Math.round(x); y = Math.round(y); if (x < 1 || y < 1 || x >= W-1 || y >= H-1) return 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (edge[(y+dy)*W + x + dx]) return 1; return 0; };
+  const cobertura = (p, q) => { const n = Math.max(12, Math.round(Math.hypot(q[0]-p[0], q[1]-p[1]) / 2)); let s = 0, tot = 0;
+    for (let k = Math.round(n*0.1); k <= Math.round(n*0.9); k++){ const f = k / n; const x = p[0] + (q[0]-p[0])*f, y = p[1] + (q[1]-p[1])*f; tot++; s += dil(x, y); } return s / tot; };
+  // Pares de líneas paralelas separadas
+  const minSep = Math.min(W, H) * 0.12, pares = [];
+  for (let i = 0; i < L.length; i++) for (let j = i+1; j < L.length; j++){
+    if (angDiff(L[i].t, L[j].t) > 20 * Math.PI / 180) continue;
+    // distancia aproximada entre las líneas en el centro de la imagen
+    const cx = W/2, cy = H/2;
+    const d1 = cx*Math.cos(L[i].t) + cy*Math.sin(L[i].t) - L[i].r, d2 = cx*Math.cos(L[j].t) + cy*Math.sin(L[j].t) - L[j].r;
+    const sameDir = Math.abs(L[i].t - L[j].t) < Math.PI/2;
+    const sep = sameDir ? Math.abs(d1 - d2) : Math.abs(d1 + d2);
+    if (sep < minSep) continue;
+    pares.push([L[i], L[j]]);
+  }
+  let best = null;
+  for (let a1 = 0; a1 < pares.length; a1++) for (let b1 = a1+1; b1 < pares.length; b1++){
+    const P = pares[a1], Q = pares[b1];
+    const dAng = angDiff(P[0].t, Q[0].t);
+    if (Math.abs(dAng - Math.PI/2) > 30 * Math.PI / 180) continue;
+    const pts = [inter(P[0], Q[0]), inter(P[0], Q[1]), inter(P[1], Q[1]), inter(P[1], Q[0])];
+    if (pts.some(p => !p || p[0] < -W*0.04 || p[0] > W*1.04 || p[1] < -H*0.04 || p[1] > H*1.04)) continue;
+    // ordenar alrededor del centro
+    const cx = pts.reduce((s, p) => s + p[0], 0) / 4, cy = pts.reduce((s, p) => s + p[1], 0) / 4;
+    pts.sort((p, q) => Math.atan2(p[1]-cy, p[0]-cx) - Math.atan2(q[1]-cy, q[0]-cx));
+    let area = 0; for (let k = 0; k < 4; k++){ const p = pts[k], q = pts[(k+1)%4]; area += p[0]*q[1] - q[0]*p[1]; } area = Math.abs(area) / 2;
+    const frac = area / (W * H); if (frac < 0.06 || frac > 0.97) continue;
+    const s = [0,1,2,3].map(k => Math.hypot(pts[(k+1)%4][0]-pts[k][0], pts[(k+1)%4][1]-pts[k][1]));
+    const lado1 = (s[0] + s[2]) / 2, lado2 = (s[1] + s[3]) / 2, ratio = Math.max(lado1, lado2) / Math.min(lado1, lado2);
+    if (ratio > 2.3 || ratio < 1.15) continue;
+    const ar = Math.exp(-Math.pow((ratio - 1.586) / 0.32, 2));
+    const cov = [0,1,2,3].map(k => cobertura(pts[k], pts[(k+1)%4]));
+    const minCov = Math.min(...cov), meanCov = cov.reduce((x, y) => x + y, 0) / 4;
+    if (minCov < 0.3) continue;
+    const score = meanCov * (0.55 + 0.45*minCov) * (0.35 + 0.65*ar) * Math.pow(frac, 0.6);
+    if (!best || score > best.score) best = { score, pts, meanCov, ar };
+  }
+  if (!best || best.meanCov < 0.5) return null;
+  // TL = menor x+y, luego en sentido horario
+  let p = best.pts, k0 = 0;
+  for (let k = 1; k < 4; k++) if (p[k][0] + p[k][1] < p[k0][0] + p[k0][1]) k0 = k;
+  p = [0,1,2,3].map(k => p[(k0 + k) % 4]);
+  // Si quedó en sentido antihorario, invertir
+  const cross = (p[1][0]-p[0][0])*(p[2][1]-p[0][1]) - (p[1][1]-p[0][1])*(p[2][0]-p[0][0]);
+  if (cross < 0) p = [p[0], p[3], p[2], p[1]];
+  // El primer lado (arriba) debe ser el largo: si no, la credencial está girada; se rota el orden
+  const dd = (u, v) => Math.hypot(u[0]-v[0], u[1]-v[1]);
+  if (dd(p[0], p[1]) + dd(p[2], p[3]) < dd(p[1], p[2]) + dd(p[3], p[0])) p = [p[3], p[0], p[1], p[2]];
+  return p.map(([x, y]) => [Math.max(0, Math.min(1, x / W)), Math.max(0, Math.min(1, y / H))]);
+}
+
 function abrirRecorte(src, box){
   cropSrc = src;
   const b = box || { x:src.width*.08, y:src.height*.15, w:src.width*.84, h:src.width*.84/1.586 };
   cropPts = [[b.x, b.y], [b.x + b.w, b.y], [b.x + b.w, b.y + b.h], [b.x, b.y + b.h]].map(([x, y]) => [x / src.width, y / src.height]);
   const url = src.toDataURL("image/jpeg", 0.9);
-  $("cropImg").onload = () => { colocarPuntos(); };
+  $("cropImg").onload = () => { colocarPuntos(); autoRecorte(src); };
   $("cropImg").src = url; $("loupe").style.backgroundImage = `url(${url})`;
   $("cropMsg").textContent = ""; $("crop").classList.add("show"); bloquearFondo(true);
   tocados = [false, false, false, false]; marcarTocados();
-  $("cropRev").classList.remove("show"); $("cropTip").classList.add("show");
+  $("cropRev").classList.remove("show"); $("cropTip").classList.remove("show");
+  $("cropAuto").className = "autoOk"; $("cropScan").classList.add("show");
+}
+function animarPuntos(dest, ms){
+  const ini = cropPts.map(p => p.slice()), t0 = performance.now();
+  const f = t => { const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+    cropPts = ini.map((p, i) => [p[0] + (dest[i][0] - p[0]) * e, p[1] + (dest[i][1] - p[1]) * e]); colocarPuntos();
+    if (k < 1) requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+}
+function autoRecorte(src){
+  setTimeout(() => {
+    let pts = null;
+    try { pts = detectarINE(src); } catch(e){ pts = null; }
+    setTimeout(() => {
+      $("cropScan").classList.remove("show");
+      const a = $("cropAuto");
+      if (pts){
+        animarPuntos(pts, 550); $("cropSub").textContent = "Revisa que los puntos estén justo en las esquinas";
+        tocados = [true, true, true, true]; marcarTocados(); vib([20, 40, 20]);
+        a.className = "autoOk show"; a.innerHTML = "✨ <b>¡Encontramos tu credencial!</b> Revisa que los 4 puntos estén justo en las esquinas. Si alguno quedó mal, arrástralo; si está bien, toca <b>Recortar</b>.";
+      } else {
+        $("cropSub").textContent = "Arrastra los 4 puntos a las esquinas de tu credencial";
+        a.className = "autoOk no show"; a.innerHTML = "No pudimos encontrar tu credencial sola. <b>Acomoda los 4 puntos</b> en las esquinas o repite la foto sobre una mesa lisa y con buena luz.";
+        $("cropTip").classList.add("show");
+      }
+    }, 650);
+  }, 60);
 }
 let tocados = [false, false, false, false];
 function marcarTocados(){
