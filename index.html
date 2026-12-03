@@ -398,6 +398,16 @@
   @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
   .spinner{width:20px;height:20px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
+  .rechazo{background:#fff1f1;border:1.5px solid #f2b8b8;border-radius:16px;padding:14px 16px;margin:0 0 14px;color:#8a1c1c;font-size:14px;line-height:1.45;animation:popIn .4s both}
+  .rechazo b{display:block;font-size:14.5px;margin-bottom:6px}
+  .rechazo p{background:#fff;border-radius:10px;padding:10px 12px;margin:0 0 6px;font-weight:700;color:#5a1010;font-size:15px}
+  .rechazo span{font-size:12.5px;color:#9a4040}
+  .blkTag{display:inline-block;background:#e8f6ee;color:#1a7a48;font-weight:800;font-size:11.5px;letter-spacing:1px;text-transform:uppercase;border-radius:20px;padding:5px 12px;margin-bottom:8px}
+  .blkMsg{font-size:15.5px!important;line-height:1.55!important;color:#3d3236!important;margin:0 0 14px!important}
+  .blkWelcome{background:linear-gradient(135deg,#7a1f30,#9b2c40);color:#fff;border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.45;margin-bottom:14px}
+  .blkWelcome b{color:#ffd86b}
+  img,canvas,.flip3d,.regCard{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+  img{pointer-events:none}
   footer{text-align:center;font-size:12px;color:var(--muted);padding:18px 16px 8px}
 </style>
 </head>
@@ -405,13 +415,14 @@
 <header>
   <button type="button" class="exitBtn" id="exitBtn" style="display:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg> Salir</button>
   <h1>Mi gafete COT</h1>
-  <p>Llena tus datos, elige tu sección, tómate la foto y descarga tu gafete listo para imprimir.</p>
+  <p>Llena tus datos, tómate la foto y envía tu gafete. Tu coordinación distrital lo imprime y te lo entrega.</p>
   <div class="steps"><div class="step" id="st1"><i></i></div><div class="step" id="st2"><i></i></div><div class="step" id="st3"><i></i></div><div class="step" id="st4"><i></i></div></div>
   <div class="steplabel" id="stepLabel">Paso 1 de 4 · Tus datos</div>
   <div class="curpChip" id="curpChip" style="display:none">CURP: <span id="curpTxt"></span> </div>
 </header>
 
 <main>
+  <div class="rechazo" id="rechazo" style="display:none"><b>⚠️ Tu coordinación distrital te pidió corregir tu gafete</b><p id="rechazoTxt"></p><span>Corrige lo que te indican y vuelve a enviarlo.</span></div>
   <div>
     <!-- 1. Nombre -->
     <section class="card" id="cardName">
@@ -515,10 +526,10 @@
     </section>
   </div>
 </main>
-<footer>🔒 Tus datos y tu foto se guardan solo en el sistema de la Secretaría de Organización.</footer>
+<footer>🔒 Tu gafete y tus datos se guardan solo en el sistema de la Secretaría de Organización y se envían únicamente a tu coordinación distrital.</footer>
 
 <div class="bar"><div class="inner">
-  <button class="btn btn-main off" id="btnPdf" type="button"><span class="ico">⬇️</span> <span id="pdfTxt">Descargar mi gafete</span></button>
+  <button class="btn btn-main off" id="btnPdf" type="button"><span class="ico">📨</span> <span id="pdfTxt">Enviar mi gafete</span></button>
   <div class="miss" id="miss"></div>
 </div></div>
 
@@ -527,32 +538,6 @@
   <div class="grab"></div>
   <h3 id="sheetTitle">Secciones</h3>
   <div class="sgrid" id="sgrid"></div>
-</div></div>
-
-<!-- Modal de listo -->
-<div class="overlay center" id="ovDone"><div class="modal">
-  <svg class="check" viewBox="0 0 80 80"><circle cx="40" cy="40" r="36"/><path d="M24 41 l11 11 l21 -23"/></svg>
-  <h3>¡Listo, <span id="doneName"></span>!</h3>
-  <p class="lead">Tu registro quedó guardado. Así quedó tu gafete:</p>
-  <div class="saveSt" id="saveSt" style="display:none"></div>
-  <div class="donePrev"><div class="flip3d"><div class="fc"><img id="donePrev" alt="Tu gafete (frente)"><img class="b" id="donePrevB" alt="Tu gafete (reverso)"></div></div></div>
-  <div class="mbtns" style="margin-bottom:16px">
-    <button class="btn btn-main" id="btnAgain" type="button"><span class="ico">⬇️</span> Descargar PDF para imprimir</button>
-    <button class="btn btn-sec" id="btnShare" type="button"><span class="ico">📤</span> Compartir PDF (WhatsApp)</button>
-    <button class="btn btn-sec" id="btnImg" type="button"><span class="ico">🖼️</span> Guardar como imagen</button>
-  </div>
-  <div class="howto">
-    <h4>🖨️ Cómo imprimirlo</h4>
-    <ol>
-      <li><span>Lleva el PDF a la papelería o mándalo por WhatsApp. Pide que lo impriman así:</span></li>
-      <li><div><div class="pills"><span class="pill">Tamaño CARTA</span><span class="pill">HORIZONTAL</span><span class="pill">A COLOR</span><span class="pill">UNA SOLA CARA</span><span class="pill">TAMAÑO REAL 100%</span></div><span style="font-size:12.5px;color:var(--muted)">Importante: que <b>no</b> lo ajusten a la página, para que salga del tamaño correcto.</span></div></li>
-      <li><span>El frente y el reverso salen en la misma hoja. <b>Dóblala a la mitad</b> por la línea del centro, con lo impreso hacia afuera.</span></li>
-      <li><span>Recorta por la orilla del gafete y <b>enmícalo</b>. ¡Y listo!</span></li>
-    </ol>
-  </div>
-  <div class="mbtns">
-    <button class="linkbtn" id="btnClose" type="button" style="text-align:center">Cerrar</button>
-  </div>
 </div></div>
 
 <div class="auth hide" id="gate"><div class="auth-box">
@@ -604,22 +589,21 @@
   <p id="regSub">No cierres esta pantalla, tarda unos segundos.</p>
   <ul class="regSteps">
     <li id="rs1"><i></i>Preparando tu gafete</li>
-    <li id="rs2"><i></i>Guardando tu registro</li>
-    <li id="rs3"><i></i>Generando tu PDF</li>
+    <li id="rs2"><i></i>Guardando tu gafete</li>
+    <li id="rs3"><i></i>Enviando a tu coordinación distrital</li>
   </ul>
   <div class="regErr" id="regErr"></div>
   <div class="regBtns" id="regBtns"></div>
 </div></div>
 <div class="reg blk" id="blk"><div class="regBox">
   <div class="regAnim"><svg class="regOk" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52"/><path d="M38 62 l15 15 l30 -32"/></svg></div>
-  <h3>¡Tu gafete ya está hecho!</h3>
-  <p>Ya completaste tu registro, no tienes que hacer nada más.</p>
+  <div class="blkTag" id="blkTag">Registro completo</div>
+  <h3 id="blkTitle">¡Listo! Tu gafete quedó guardado</h3>
+  <p class="blkMsg" id="blkMsg"></p>
+  <div class="blkWelcome" id="blkWelcome">Gracias por tu compromiso. <b>¡Ya eres parte de este gran equipo!</b></div>
   <div class="blkCurp">CURP: <b id="blkCurp"></b></div>
-  <div class="blkNote">Si necesitas corregir algún dato o tu foto, pide a tu enlace o al administrador que <b>borre tu registro</b>. Después podrás hacerlo de nuevo.</div>
-  <div class="regBtns">
-    <button class="btn btn-main" type="button" id="blkPdf" style="display:none">Descargar mi gafete otra vez</button>
-    <button class="btn btn-sec" type="button" id="blkOther">Registrar otra CURP</button>
-  </div>
+  <div class="blkNote">Si necesitas corregir algún dato, comunícate con tu coordinación distrital.</div>
+  <div class="regBtns"><button class="btn btn-sec" type="button" id="blkOther">Salir</button></div>
 </div></div>
 <div class="overlay center" id="ovExit"><div class="modal exitModal">
   <div class="exitIco">👋</div>
@@ -1309,12 +1293,12 @@ function update(){
   const okN = validateName(), okS = validateSecc(), okF = !!photo, okI = !!ine;
   [["n1",okN],["n2",okS],["n3",okF],["n4",okI]].forEach(([id,ok]) => $(id).classList.toggle("ok", ok));
   [["st1",okN],["st2",okS],["st3",okF],["st4",okI]].forEach(([id,ok]) => $(id).classList.toggle("done", ok));
-  const next = !okN ? "Paso 1 de 4 · Tu nombre" : !okS ? "Paso 2 de 4 · Tu sección" : !okF ? "Paso 3 de 4 · Tu foto" : !okI ? "Paso 4 de 4 · Tu INE" : "¡Todo listo! Descarga tu gafete 🎉";
+  const next = !okN ? "Paso 1 de 4 · Tu nombre" : !okS ? "Paso 2 de 4 · Tu sección" : !okF ? "Paso 3 de 4 · Tu foto" : !okI ? "Paso 4 de 4 · Tu INE" : "¡Todo listo! Envía tu gafete 🎉";
   $("stepLabel").textContent = next;
   const all = okN && okS && okF && okI;
   $("btnPdf").classList.toggle("off", !all);
   const miss = []; if (!okN) miss.push("nombre completo"); if (!okS) miss.push("sección"); if (!okF) miss.push("foto"); if (!okI) miss.push("INE");
-  $("miss").textContent = all ? "Toca el botón para descargar tu PDF" : "Falta: " + miss.join(", ");
+  $("miss").textContent = all ? "Revisa que todo esté bien y toca Enviar" : "Falta: " + miss.join(", ");
   $("dragtip").textContent = "";
   render(); save();
   return all;
@@ -1403,63 +1387,56 @@ $("btnPdf").onclick = () => {
 };
 const espera = ms => new Promise(r => setTimeout(r, ms));
 function regStep(n, st){ const el = $("rs" + n); el.className = st || ""; }
+function jpgDe(c, q){ return c.toDataURL("image/jpeg", q).split(",")[1]; }
+function escala(src, w){ const c = document.createElement("canvas"); c.width = w; c.height = Math.round(w * src.height / src.width); c.getContext("2d").drawImage(src, 0, 0, c.width, c.height); return c; }
 async function registrarYDescargar(){
   const R = $("reg");
-  R.className = "reg show"; $("regTitle").textContent = "Registrando tu gafete"; $("regSub").textContent = "No cierres esta pantalla, tarda unos segundos.";
+  R.className = "reg show"; $("regTitle").textContent = "Enviando tu gafete"; $("regSub").textContent = "No cierres esta pantalla, tarda unos segundos.";
   $("regErr").className = "regErr"; $("regBtns").innerHTML = ""; [1,2,3].forEach(n => regStep(n, ""));
-  $("rs2").style.display = API_URL ? "" : "none";
   try {
-    render(); $("regF").src = canvas.toDataURL("image/jpeg", 0.75); $("regB").src = backUrl || BACK_SRC;
-    regStep(1, "act"); await espera(350);
+    render(); $("regF").src = canvas.toDataURL("image/jpeg", 0.6); $("regB").src = backUrl || BACK_SRC;
+    regStep(1, "act"); await espera(300);
     const ph = document.createElement("canvas"); ph.width = PHOTO.w*2; ph.height = PHOTO.h*2;
     ph.getContext("2d").drawImage(canvas, PHOTO.x*S, PHOTO.y*S, PHOTO.w*S, PHOTO.h*S, 0, 0, ph.width, ph.height);
-    const gafJpg = canvas.toDataURL("image/jpeg", 0.85).split(",")[1], fotoJpg = ph.toDataURL("image/jpeg", 0.85).split(",")[1];
+    const bc = backCanvas();
+    const pdfBytes = new Uint8Array(await makePdf().arrayBuffer());
+    let bin = ""; for (let i = 0; i < pdfBytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, pdfBytes.subarray(i, i + 0x8000));
+    // vista pequeña (frente y reverso juntos) y miniatura para el panel del distrital
+    const f = escala(canvas, 420), bk = escala(bc, 420);
+    const vis = document.createElement("canvas"); vis.width = f.width*2 + 24; vis.height = f.height + 16;
+    const vg = vis.getContext("2d"); vg.fillStyle = "#fff"; vg.fillRect(0, 0, vis.width, vis.height); vg.drawImage(f, 8, 8); vg.drawImage(bk, f.width + 16, 8);
+    let ineJpg = "";
+    if (ine){ ineJpg = jpgDe(escala(ine, Math.min(1100, ine.width)), 0.85); }
+    const payload = { action:"registrar", curp, ...fullName(), distrito, seccion,
+      gafete: jpgDe(canvas, 0.85), foto: jpgDe(ph, 0.85), ine: ineJpg, pdf: btoa(bin), vista: jpgDe(vis, 0.72), mini: jpgDe(escala(canvas, 240), 0.7) };
     regStep(1, "ok");
-    let actualizado = false;
-    if (API_URL){
-      regStep(2, "act");
-      const {nombres, apellidos} = fullName();
-      const ic = document.createElement("canvas"); ic.width = Math.min(1100, ine.width); ic.height = Math.round(ic.width * ine.height / ine.width); ic.getContext("2d").drawImage(ine, 0, 0, ic.width, ic.height);
-      const ineJpg = ic.toDataURL("image/jpeg", 0.85).split(",")[1];
-      const r = await api({ action:"registrar", curp, nombres, apellidos, distrito, seccion, gafete:gafJpg, foto:fotoJpg, ine:ineJpg }, 60000);
-      if (!r.ok){ const e = new Error(r.error || "No se pudo guardar"); e.ocupada = r.ocupada; e.yaRegistrado = r.yaRegistrado; throw e; }
-      actualizado = r.actualizado; regStep(2, "ok");
-    }
-    regStep(3, "act"); await espera(250);
-    lastPdf = makePdf(); regStep(3, "ok");
-    R.className = "reg show done"; $("regTitle").textContent = actualizado ? "¡Registro actualizado!" : "¡Registro guardado!"; $("regSub").textContent = "¡Todo salió bien!";
-    vib([40,60,40]); await espera(1200);
-    R.className = "reg";
-    $("donePrev").src = canvas.toDataURL("image/jpeg", 0.8); $("donePrevB").src = backUrl || BACK_SRC;
-    $("doneName").textContent = fullName().nombres.split(" ")[0].charAt(0) + fullName().nombres.split(" ")[0].slice(1).toLowerCase();
-    $("btnShare").style.display = canShareFile() ? "" : "none";
-    $("saveSt").style.display = API_URL ? "flex" : "none"; $("saveSt").className = "saveSt ok"; $("saveSt").innerHTML = actualizado ? "✅ Registro actualizado" : "✅ Registro guardado";
-    yaRegistrado = !!API_URL; save();
-    $("ovDone").classList.add("show"); confetti();
+    if (!API_URL) throw new Error("El sistema no está conectado al servidor.");
+    regStep(2, "act");
+    const r = await api(payload, 120000);
+    if (!r.ok){ const e = new Error(r.error || "No se pudo guardar"); e.ocupada = r.ocupada; e.yaRegistrado = r.yaRegistrado; throw e; }
+    regStep(2, "ok"); regStep(3, "act"); await espera(700); regStep(3, "ok");
+    R.className = "reg show done"; $("regTitle").textContent = "¡Gafete enviado!"; $("regSub").textContent = "Todo salió bien.";
+    vib([40,60,40]); await espera(1100);
+    R.className = "reg"; $("regF").removeAttribute("src"); $("regB").removeAttribute("src");
+    estadoSrv = "ENVIADO"; distritoSrv = r.distrito || distrito;
+    bloquear(); confetti();
   } catch(err){
     R.className = "reg show fail"; $("regIco").textContent = "⚠️";
     [1,2,3].forEach(n => { if ($("rs" + n).className === "act") regStep(n, "bad"); });
     if (err.yaRegistrado){ R.className = "reg"; $("regIco").textContent = "🪪"; bloquear(); return; }
-    $("regTitle").textContent = err.ocupada ? "Sección ocupada" : "No se pudo registrar";
-    $("regSub").textContent = err.ocupada ? "Elige otra sección para continuar." : "Tu gafete aún no queda registrado. Revisa tu internet e intenta otra vez.";
+    $("regTitle").textContent = err.ocupada ? "Sección ocupada" : "No se pudo enviar";
+    $("regSub").textContent = err.ocupada ? "Esa sección ya la tiene otro COT. Comunícate con tu coordinación distrital." : "Tu gafete aún no se envía. Revisa tu internet e intenta otra vez.";
     $("regErr").className = "regErr show"; $("regErr").innerHTML = err.ocupada ? err.message : `Detalle: <small>${String(err.message || err).replace(/[<>&]/g, "")}</small>`;
     $("regBtns").innerHTML = err.ocupada
-      ? '<button class="btn btn-main" type="button" id="regFix">Cambiar mi sección</button>'
+      ? '<button class="btn btn-main" type="button" id="regClose">Entendido</button>'
       : '<button class="btn btn-main" type="button" id="regRetry">Intentar de nuevo</button><button class="btn btn-sec" type="button" id="regClose">Cerrar</button>';
     if ($("regRetry")) $("regRetry").onclick = () => { $("regIco").textContent = "🪪"; registrarYDescargar(); };
     if ($("regClose")) $("regClose").onclick = () => { R.className = "reg"; $("regIco").textContent = "🪪"; };
-    if ($("regFix")) $("regFix").onclick = () => { R.className = "reg"; $("regIco").textContent = "🪪"; $("cardSecc").scrollIntoView({behavior:"smooth", block:"center"}); };
   }
 }
-function canShareFile(){ try { return !!(navigator.canShare && navigator.canShare({files:[new File([new Blob(["x"],{type:"application/pdf"})],"a.pdf",{type:"application/pdf"})]})); } catch(e){ return false; } }
-$("btnShare").onclick = async () => {
-  try { await navigator.share({ files:[new File([lastPdf], fileBase()+".pdf", {type:"application/pdf"})], title:"Mi gafete COT", text:"Imprimir en tamaño carta, horizontal, a color, una sola cara, tamaño real 100%." }); }
-  catch(e){ if (e.name !== "AbortError") toast("No se pudo compartir, usa el archivo descargado"); }
-};
-$("btnImg").onclick = () => { render(); canvas.toBlob(bl => { download(bl, fileBase()+".jpg"); toast("🖼️ Imagen guardada"); }, "image/jpeg", 0.92); };
-$("btnAgain").onclick = () => { if (lastPdf){ download(lastPdf, fileBase()+".pdf"); toast("⬇️ Descargando tu gafete"); } };
-$("btnClose").onclick = () => { $("ovDone").classList.remove("show"); if (yaRegistrado) bloquear(); };
-$("ovDone").onclick = e => { if (e.target.id === "ovDone"){ $("ovDone").classList.remove("show"); if (yaRegistrado) bloquear(); } };
+// Evita guardar imágenes con clic derecho o presión larga
+document.addEventListener("contextmenu", e => { if (e.target.closest("img,canvas,.flip3d,.prev,.reg,.blk")) e.preventDefault(); });
+document.addEventListener("dragstart", e => { if (e.target.tagName === "IMG" || e.target.tagName === "CANVAS") e.preventDefault(); });
 
 // ================== INICIO ==================
 // ================== CURP Y GUARDADO ==================
@@ -1493,25 +1470,38 @@ $("curpGo").onclick = async () => {
     if (!r.ok) gmsg(r.error || "No se pudo verificar.", "err");
     else if (!r.permitido){ shake($("curpInp")); gmsg("Tu CURP no aparece en la lista de COT. Revisa que esté bien escrita o comunícate con tu enlace de distrito.", "err"); }
     else {
-      if (r.registrado){ curp = v; showCurp(); b.disabled = false; $("curpGoTxt").textContent = "Continuar"; const sp0 = b.querySelector(".spinner"); if (sp0) sp0.outerHTML = '<span class="ico">→</span>'; bloquear(); return; }
+      if (r.registrado){ curp = v; estadoSrv = r.estado; distritoSrv = r.distrito; showCurp(); b.disabled = false; $("curpGoTxt").textContent = "Continuar"; const sp0 = b.querySelector(".spinner"); if (sp0) sp0.outerHTML = '<span class="ico">→</span>'; bloquear(); return; }
       curp = v; save(); showCurp();
       asignada = r.asignada || null; ocupadas = new Set(r.ocupadas || []);
       seccion = null; $("seccion").value = ""; aplicarSugerencia();
+      mostrarRechazo(r.rechazo);
       entrar();
     }
   } catch(e){ gmsg("No hay conexión. Revisa tu internet e intenta de nuevo.", "err"); }
   b.disabled = false; $("curpGoTxt").textContent = "Continuar"; const sp = b.querySelector(".spinner"); if (sp) sp.outerHTML = '<span class="ico">→</span>';
 };
-var yaRegistrado = false;
+var yaRegistrado = false, estadoSrv = null, distritoSrv = null;
 function bloquear(){
   yaRegistrado = true; save();
-  $("blkCurp").textContent = curp; $("blkPdf").style.display = lastPdf ? "" : "none";
-  $("ovDone").classList.remove("show"); $("gate").classList.add("hide");
+  const est = estadoSrv || "ENVIADO", d = distritoSrv || distrito, dd = d ? String(d).padStart(2, "0") : "";
+  const coord = dd ? "tu Coordinación Distrital " + dd : "tu Coordinación Distrital";
+  const txt = {
+    ENVIADO:    ["Registro completo", "¡Listo! Tu gafete quedó guardado", `Tu gafete se enviará a ${coord}, que lo revisará, lo imprimirá y te lo entregará. Te pedimos esperar su aviso.`],
+    VALIDADO:   ["Gafete aprobado", "Tu gafete fue aprobado", `${coord.charAt(0).toUpperCase() + coord.slice(1)} ya revisó tu gafete. Lo imprimirá y te lo entregará muy pronto.`],
+    DESCARGADO: ["En impresión", "Tu gafete ya se está imprimiendo", `${coord.charAt(0).toUpperCase() + coord.slice(1)} ya tiene tu gafete para imprimirlo y te lo entregará muy pronto.`]
+  }[est] || ["Registro completo", "¡Listo! Tu gafete quedó guardado", `Tu gafete se enviará a ${coord}, que lo imprimirá y te lo entregará.`];
+  $("blkTag").textContent = txt[0]; $("blkTitle").textContent = txt[1]; $("blkMsg").textContent = txt[2];
+  $("blkCurp").textContent = curp;
+  $("gate").classList.add("hide"); $("rechazo").style.display = "none";
   $("blk").classList.add("show"); window.scrollTo(0, 0);
 }
-$("blkPdf").onclick = () => { if (lastPdf){ download(lastPdf, fileBase() + ".pdf"); toast("Descargando tu gafete"); } };
+function mostrarRechazo(motivo){
+  if (!motivo){ $("rechazo").style.display = "none"; return; }
+  $("rechazoTxt").textContent = motivo; $("rechazo").style.display = "";
+  $("pdfTxt").textContent = "Volver a enviar mi gafete";
+}
 $("blkOther").onclick = () => {
-  curp = ""; yaRegistrado = false; lastPdf = null; asignada = null; ocupadas = new Set();
+  curp = ""; yaRegistrado = false; asignada = null; ocupadas = new Set();
   try { localStorage.removeItem("gafeteCOT"); } catch(e){}
   location.reload();
 };
@@ -1525,28 +1515,6 @@ $("exitBtn").onclick = () => { if (yaRegistrado){ salir(); return; } $("ovExit")
 $("exitStay").onclick = () => $("ovExit").classList.remove("show");
 $("exitGo").onclick = salir;
 $("ovExit").onclick = e => { if (e.target.id === "ovExit") $("ovExit").classList.remove("show"); };
-
-let guardando = false;
-async function guardarRegistro(){
-  const st = $("saveSt");
-  if (!API_URL){ st.style.display = "none"; return; }
-  st.style.display = "flex"; st.className = "saveSt"; st.innerHTML = '<span class="spin2"></span> Guardando tu registro...';
-  if (guardando) return; guardando = true;
-  try {
-    render();
-    const ph = document.createElement("canvas"); ph.width = PHOTO.w*2; ph.height = PHOTO.h*2;
-    ph.getContext("2d").drawImage(canvas, PHOTO.x*S, PHOTO.y*S, PHOTO.w*S, PHOTO.h*S, 0, 0, ph.width, ph.height);
-    const {nombres, apellidos} = fullName();
-    const r = await api({ action:"registrar", curp, nombres, apellidos, distrito, seccion,
-      gafete: canvas.toDataURL("image/jpeg", 0.88).split(",")[1], foto: ph.toDataURL("image/jpeg", 0.88).split(",")[1] });
-    if (!r.ok){ if (r.ocupada){ st.className = "saveSt bad"; st.innerHTML = "⚠️ " + r.error; guardando = false; return; } throw new Error(r.error || "Error"); }
-    st.className = "saveSt ok"; st.innerHTML = r.actualizado ? "✅ Registro actualizado" : "✅ Registro guardado";
-  } catch(e){
-    st.className = "saveSt bad"; st.innerHTML = '⚠️ No se pudo guardar tu registro <button type="button" id="retry">Reintentar</button>';
-    $("retry").onclick = guardarRegistro;
-  }
-  guardando = false;
-}
 
 (function restore(){
   try {
@@ -1568,9 +1536,10 @@ if (API_URL){
     cargandoSecc(true);
     const intentar = (n) => api({ action:"checkCurp", curp }).then(r => {
       if (!r.ok) throw new Error(r.error);
-      if (r.registrado){ cargandoSecc(false); bloquear(); return; }
+      if (r.registrado){ estadoSrv = r.estado; distritoSrv = r.distrito; cargandoSecc(false); bloquear(); return; }
       if (yaRegistrado){ yaRegistrado = false; save(); $("blk").classList.remove("show"); }
       asignada = r.asignada || null; ocupadas = new Set(r.ocupadas || []);
+      mostrarRechazo(r.rechazo);
       cargandoSecc(false); aplicarSugerencia();
     }).catch(() => { if (n < 2) setTimeout(() => intentar(n + 1), 1500); else { cargandoSecc(false); aplicarSugerencia(); } });
     intentar(0);
