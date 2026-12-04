@@ -232,7 +232,7 @@
   @keyframes up{from{opacity:0;transform:translateY(10px)}}
 
   /* ---- Filtros por estado ---- */
-  .toolbar{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:14px}
+  .toolbar{display:grid;grid-template-columns:1.4fr 1.6fr;gap:10px;margin-bottom:14px}
   .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
   .chip{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px 8px 12px;font-weight:700;font-size:13px;cursor:pointer;color:#4a3d41;transition:transform .2s var(--spring),background .2s,border-color .2s,color .2s,box-shadow .2s}
   .chip::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c,#1d1316);flex:none}
@@ -425,6 +425,33 @@
   .tag.disp{--c:var(--c-val);--bgc:var(--c-valbg)} .tag.ocup{--c:var(--g2);--bgc:#f6e9ec}
   @media(max-width:760px){#pSecc .kpis{grid-template-columns:1fr 1fr!important}}
 
+  .tag.te{--c:#fff;--bgc:linear-gradient(135deg,var(--g2),var(--g3))} .tag.tf{--c:#fff;--bgc:linear-gradient(135deg,#b7791f,#d4a72c)} .tag.tn{--c:#7d6f73;--bgc:#f1edee}
+  .tag.te,.tag.tf{background:var(--bgc)} .tag.te::before,.tag.tf::before,.tag.tn::before{display:none}
+  .nm .tag{font-size:10px;padding:3px 7px;vertical-align:middle;margin-left:4px}
+  .tgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+  .tcard{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px 18px;cursor:pointer;transition:transform .25s var(--spring),box-shadow .25s;position:relative;overflow:hidden}
+  .tcard:hover{transform:translateY(-3px);box-shadow:var(--sh2)}
+  .tcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px}
+  .tcard.tE::before{background:linear-gradient(var(--g2),var(--g3))} .tcard.tR::before{background:linear-gradient(#b7791f,#d4a72c)}
+  .tcard.tR .bar i{background:linear-gradient(90deg,#b7791f,#f0c75e)}
+  .th1{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .th1 b{font-size:22px;color:var(--ink)}
+  .tbig{font-size:24px;font-weight:800;color:var(--ink);margin-bottom:10px}
+  .tbig small{font-size:13px;font-weight:600;color:var(--muted)}
+  .tfoot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted)}
+  .tfoot b{color:var(--ink)}
+  .tsin{grid-column:1/-1;background:#fff8e6;border:1px solid #f3dca0;color:#7a5410;border-radius:14px;padding:11px 14px;font-size:13px;cursor:pointer}
+  .tpick{display:grid;gap:10px;margin-top:14px}
+  .tpick button{border:2px solid var(--line);background:#fff;border-radius:16px;padding:16px;text-align:left;font-family:inherit;cursor:pointer;transition:transform .2s var(--spring),border-color .2s,box-shadow .2s}
+  .tpick button:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+  .tpick button.tE:hover{border-color:var(--g2)} .tpick button.tR:hover{border-color:#b7791f}
+  .tpick b{display:block;font-size:16px;color:var(--ink)} .tpick .tE b{color:var(--g2)} .tpick .tR b{color:#9a6400}
+  .tpick span{font-size:12.5px;color:var(--muted)}
+  .tsw{display:inline-flex;background:#f3eef0;border-radius:10px;padding:3px;gap:3px}
+  .tsw button{border:none;background:none;font-family:inherit;font-size:12px;font-weight:700;padding:5px 10px;border-radius:8px;cursor:pointer;color:#5d4f53}
+  .tsw button.on{background:#fff;color:var(--g2);box-shadow:0 2px 6px rgba(0,0,0,.1)}
+  @media(max-width:760px){.tgrid{grid-template-columns:1fr}}
+
   /* ---- Usuarios ---- */
   .ugrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
   .switch{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:700;cursor:pointer;user-select:none}
@@ -459,7 +486,7 @@
   .drop span{font-size:12.5px;color:var(--muted)}
   .drop svg{transition:transform .4s var(--spring)}
   .drop:hover svg{transform:translateY(-4px)}
-  .one{display:grid;grid-template-columns:1.1fr 1.8fr .8fr 1.1fr .9fr;gap:10px}
+  .one{display:grid;grid-template-columns:1.1fr 1.7fr .9fr .8fr 1.1fr .9fr;gap:10px}
   .pv{width:100%;border-collapse:collapse;font-size:12.5px;margin:12px 0}
   .pv th{text-align:left;background:#f6f3f4;color:#6f6266;font-size:11px;text-transform:uppercase;letter-spacing:.4px;padding:7px 8px}
   .pv td{padding:7px 8px;border-bottom:1px solid #f0ebec}
@@ -631,6 +658,8 @@
           </div>
         </div>
 
+        <div class="tgrid" id="tipoBox"></div>
+
         <div class="card">
           <h3><svg class="ico"><use href="#i-send"/></svg>¿Cómo va cada gafete?</h3>
           <p class="desc">El camino de un gafete, de que el COT lo hace hasta que su distrital lo imprime. Toca un paso o busca a un COT para ver en qué va.</p>
@@ -678,7 +707,7 @@
         <div class="card">
           <div class="toolbar">
             <div class="search"><svg class="ico"><use href="#i-search"/></svg><input class="inp" id="q" placeholder="Buscar por nombre, CURP o sección"></div>
-            <select class="inp" id="fd"></select>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><select class="inp" id="fd"></select><select class="inp" id="ft"><option value="">Estructura y refuerzo</option><option value="ESTRUCTURA">Solo COT estructura</option><option value="REFUERZO">Solo COT refuerzo</option><option value="SIN">Sin tipo asignado</option></select></div>
           </div>
           <div class="chips" id="chips">
             <button class="chip on" data-e="todos" type="button">Todos<span id="cT"></span></button>
@@ -744,7 +773,7 @@
 
       <!-- ============ SECCIONES ============ -->
       <div class="pane" id="pSecc">
-        <div class="ph1"><div><h2>Secciones</h2><p>Las 2,310 secciones de Baja California por distrito. Aquí ves cuáles siguen <b>disponibles</b> y cuáles ya están <b>ocupadas</b> por un COT, y por quién.</p></div>
+        <div class="ph1"><div><h2>Secciones</h2><p>Las 2,310 secciones de Baja California por distrito: <b>423 de estructura</b> (solo para COT estructura) y <b>1,887 de refuerzo</b>. Aquí ves cuáles siguen <b>disponibles</b> y cuáles ya están <b>ocupadas</b> por un COT, y por quién.</p></div>
           <div class="acts"><button class="btn btn-sec" id="sXls" type="button"><svg class="ico" style="color:#17955a"><use href="#i-xls"/></svg>Excel de esta lista</button></div></div>
         <div class="kpis" style="grid-template-columns:repeat(4,1fr);margin-bottom:18px">
           <div class="kpi"><div class="t"><i><svg class="ico"><use href="#i-map"/></svg></i>Secciones</div><div class="v" id="sTot">–</div></div>
@@ -755,7 +784,7 @@
         <div class="card">
           <div class="toolbar">
             <div class="search"><svg class="ico"><use href="#i-search"/></svg><input class="inp" id="sQ" placeholder="Buscar sección, colonia o nombre del COT"></div>
-            <select class="inp" id="sD"></select>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><select class="inp" id="sD"></select><select class="inp" id="sT"><option value="">Estructura y refuerzo (2,310)</option><option value="E">Solo estructura (423)</option><option value="R">Solo refuerzo (1,887)</option></select></div>
           </div>
           <div class="chips" id="sChips">
             <button class="chip on" data-s="todas" type="button" style="--c:#1d1316">Todas<span id="scT"></span></button>
@@ -763,6 +792,7 @@
             <button class="chip" data-s="ocu" type="button" style="--c:var(--g2)">Ocupadas<span id="scO"></span></button>
             <button class="chip" data-s="est" type="button" style="--c:var(--c-rev)">Disponibles con COT en estructura<span id="scE"></span></button>
             <button class="chip" data-s="dup" type="button" style="--c:var(--c-rec)">Repetidas<span id="scR"></span></button>
+            <button class="chip" data-s="mal" type="button" style="--c:#8a5cf6">No corresponde el tipo<span id="scM"></span></button>
           </div>
           <p class="note" id="sNote" style="margin:-4px 0 12px"></p>
           <table><thead><tr><th>Sección</th><th>Distrito · Municipio</th><th class="hm">Colonias</th><th>Estado</th></tr></thead><tbody id="sTb"></tbody></table>
@@ -800,7 +830,7 @@
         <div class="steps3">
           <div class="s3"><i>1</i><div><b>Descarga la plantilla</b><span>Un Excel con las columnas listas.</span></div></div>
           <div class="s3"><i>2</i><div><b>Llénala</b><span>CURP, nombre completo y distrito (sección y teléfono si los tienes).</span></div></div>
-          <div class="s3"><i>3</i><div><b>Súbela aquí</b><span>Revisas la vista previa y la cargas.</span></div></div>
+          <div class="s3"><i>3</i><div><b>Súbela y elige el tipo</b><span>Te preguntamos si son COT estructura o refuerzo.</span></div></div>
         </div>
         <div class="card">
           <h3><svg class="ico"><use href="#i-up"/></svg>Cargar la base desde Excel</h3>
@@ -827,8 +857,9 @@
           <div class="one">
             <div><label class="l">CURP</label><input class="inp" id="oC" maxlength="18" placeholder="18 caracteres" style="text-transform:uppercase"></div>
             <div class="wide"><label class="l">Nombre completo</label><input class="inp" id="oN" placeholder="Nombre(s) y apellidos" style="text-transform:uppercase"></div>
+            <div><label class="l">Tipo de COT</label><select class="inp" id="oTp"><option value="">Elegir</option><option value="ESTRUCTURA">Estructura</option><option value="REFUERZO">Refuerzo</option></select></div>
             <div><label class="l">Distrito</label><select class="inp" id="oD"><option value="">Elegir</option></select></div>
-            <div class="spick"><label class="l">Sección <span id="oSCnt" class="sm"></span></label><input class="inp" id="oS" inputmode="numeric" autocomplete="off" placeholder="Elige distrito primero" disabled><div class="sdrop" id="oSDrop"></div></div>
+            <div class="spick"><label class="l">Sección <span id="oSCnt" class="sm"></span></label><input class="inp" id="oS" inputmode="numeric" autocomplete="off" placeholder="Elige tipo y distrito" disabled><div class="sdrop" id="oSDrop"></div></div>
             <div><label class="l">Teléfono</label><input class="inp" id="oT" inputmode="tel" placeholder="Opcional"></div>
           </div>
           <button class="btn btn-main" id="oGo" type="button" style="margin-top:14px"><svg class="ico"><use href="#i-plus"/></svg>Agregar persona</button>
@@ -840,7 +871,7 @@
           <div class="note" id="bPrev" style="margin:8px 0 12px;font-weight:700"></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="btn btn-main" id="bAdd" type="button">Agregar a la base</button>
-            <button class="btn btn-danger" id="bRep" type="button">Reemplazar toda la base</button>
+            <button class="btn btn-danger" id="bRep" type="button">Reemplazar los de ese tipo</button>
           </div>
         </div>
       </div>
@@ -980,10 +1011,10 @@ function armar(){
   const reg = new Map(DATA.registros.map(r => [r.curp, r]));
   items = DATA.base.map(b => {
     const r = reg.get(b.curp);
-    return { curp:b.curp, nombre:b.nombre, distrito:b.distrito, seccion:(r && r.seccion) || b.seccion, tel:b.tel, reg:r || null, est: r ? "ok" : "p", fuera:false };
+    return { curp:b.curp, nombre:b.nombre, distrito:b.distrito, seccion:(r && r.seccion) || b.seccion, tel:b.tel, tipo:b.tipo || "", reg:r || null, est: r ? "ok" : "p", fuera:false };
   });
   const enBase = new Set(DATA.base.map(b => b.curp));
-  DATA.registros.filter(r => !enBase.has(r.curp)).forEach(r => items.push({ curp:r.curp, nombre:(r.nombres + " " + r.apellidos), distrito:r.distrito, seccion:r.seccion, tel:"", reg:r, est:"o", fuera:true }));
+  DATA.registros.filter(r => !enBase.has(r.curp)).forEach(r => items.push({ curp:r.curp, nombre:(r.nombres + " " + r.apellidos), distrito:r.distrito, seccion:r.seccion, tel:"", reg:r, est:"o", fuera:true, tipo:"" }));
   items.forEach(i => { i.ek = claveEst(i.reg); i.sol = !!(i.reg && i.reg.solicitud); });
 }
 function coincide(i, e){
@@ -1009,7 +1040,7 @@ function pintarResumen(){
   $("sols").querySelectorAll("tr").forEach(tr => tr.onclick = () => detalle(tr.dataset.c));
   anim($("kTot"), base.length); anim($("kOk"), ok); anim($("kP"), base.length - ok); anim($("kPct"), pct, "%");
   setTimeout(() => $("ringArc").style.strokeDashoffset = 314 - 314 * pct / 100, 80);
-  badge("nbRev", n("rev")); pintarFlujo();
+  badge("nbRev", n("rev")); pintarFlujo(); pintarTipos();
   const ds = me.distrito === "TODOS" ? Object.keys(DISTRITOS).map(Number) : [Number(me.distrito)];
   $("dists").innerHTML = ds.map((d, k) => {
     const t = base.filter(i => i.distrito === d).length, o = base.filter(i => i.distrito === d && i.reg).length, p = t ? Math.round(o*100/t) : 0;
@@ -1021,6 +1052,23 @@ function pintarResumen(){
   const rec = regs.sort((a,b) => (b.reg.fecha > a.reg.fecha ? 1 : -1)).slice(0, 6);
   $("recent").innerHTML = rec.length ? `<table><tbody>${rec.map(fila).join("")}</tbody></table>` : `<div class="empty"><span class="big">🪪</span>Todavía nadie ha enviado su gafete.</div>`;
   $("recent").querySelectorAll("tr").forEach(tr => tr.onclick = () => detalle(tr.dataset.c));
+}
+function pintarTipos(){
+  const occ = ocupacion();
+  const caja = (t, nom, cls, secTot, esSec) => {
+    const gente = items.filter(i => !i.fuera && i.tipo === t), con = gente.filter(i => i.reg).length, p = gente.length ? Math.round(con * 100 / gente.length) : 0;
+    const secs = SCAT.s.filter(esSec), ocup = secs.filter(r => occ.has(r[1])).length;
+    return `<div class="tcard ${cls}" data-t="${t}"><div class="th1"><span class="tag ${cls === "tE" ? "te" : "tf"}">${nom}</span><b>${p}%</b></div>
+      <div class="tbig">${con.toLocaleString("es-MX")} <small>de ${gente.length.toLocaleString("es-MX")} COT con gafete</small></div>
+      <div class="bar"><i data-w="${p}"></i></div>
+      <div class="tfoot"><span><b>${ocup.toLocaleString("es-MX")}</b> de ${secTot.toLocaleString("es-MX")} secciones ocupadas</span><span><b>${(secTot - ocup).toLocaleString("es-MX")}</b> disponibles</span></div></div>`;
+  };
+  const sinTipo = items.filter(i => !i.fuera && !i.tipo).length;
+  $("tipoBox").innerHTML = caja("ESTRUCTURA", "COT Estructura", "tE", 423, r => r[4] > 0) + caja("REFUERZO", "COT Refuerzo", "tR", 1887, r => r[4] === 0) +
+    (sinTipo ? `<div class="tsin" id="tSin">⚠ <b>${sinTipo}</b> COT de la base no tienen tipo (estructura o refuerzo). Toca aquí para verlos y asignarlo.</div>` : "");
+  setTimeout(() => $("tipoBox").querySelectorAll(".bar i").forEach(i => i.style.width = i.dataset.w + "%"), 80);
+  $("tipoBox").querySelectorAll(".tcard").forEach(c => c.onclick = () => { $("ft").value = c.dataset.t; $("fd").value = ""; setEstado("todos"); irA("pList"); });
+  if ($("tSin")) $("tSin").onclick = () => { $("ft").value = "SIN"; $("fd").value = ""; setEstado("todos"); irA("pList"); };
 }
 function badge(id, n){ const b = $(id); if (!b) return; b.textContent = n > 99 ? "99+" : n; b.classList.toggle("show", n > 0); }
 // ---- Buscador de estatus en el Resumen ----
@@ -1060,9 +1108,10 @@ $("fDto").onchange = pintarFlujo;
 
 // ================== LISTA ==================
 function filtrar(){
-  const q = $("q").value.trim().toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g,""), d = $("fd").value;
+  const q = $("q").value.trim().toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g,""), d = $("fd").value, ft = $("ft").value;
   return items.filter(i => {
     if (d && i.distrito !== Number(d)) return false;
+    if (ft && (ft === "SIN" ? (i.tipo || i.fuera) : i.tipo !== ft)) return false;
     if (!q) return true;
     const hay = (i.nombre + " " + (i.reg ? i.reg.nombres + " " + i.reg.apellidos : "") + " " + i.curp + " " + i.seccion).toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
     return q.split(" ").every(w => hay.includes(w));
@@ -1070,11 +1119,13 @@ function filtrar(){
 }
 const TAGS = { p:'<span class="tag p">Sin gafete</span>', rev:'<span class="tag rev">Por revisar</span>', val:'<span class="tag val">Validado</span>', des:'<span class="tag des">Descargado</span>', rec:'<span class="tag rec">Rechazado</span>' };
 const tagDe = i => (TAGS[i.ek] || "") + (i.fuera ? ' <span class="tag o">Fuera de base</span>' : "") + (i.sol ? ' <span class="tag sol">Pide descarga</span>' : "");
+const TIPOTAG = { ESTRUCTURA:'<span class="tag te">Estructura</span>', REFUERZO:'<span class="tag tf">Refuerzo</span>' };
+const tipoTag = i => i.fuera ? "" : (TIPOTAG[i.tipo] || '<span class="tag tn">Sin tipo</span>');
 const iniciales = n => String(n || "?").trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0)).join("").toUpperCase();
 function fila(i, k){
   const nom = i.reg ? (i.reg.nombres + " " + i.reg.apellidos) : i.nombre;
   const sub = i.reg && i.nombre && !i.fuera && i.nombre.toUpperCase() !== nom.toUpperCase() ? `En base: ${esc(i.nombre)}` : `<span class="mono">${esc(i.curp)}</span>`;
-  return `<tr class="k-${i.ek}" data-c="${esc(i.curp)}" style="--i:${Math.min(k || 0, 30)}"><td><div class="person"><div class="pav">${esc(iniciales(nom))}</div><div><div class="nm">${esc(nom)}</div><div class="sm">${sub}</div></div></div></td><td class="hm mono">${esc(i.curp)}</td><td><span class="loc">Dtto ${d2(i.distrito)} · ${esc(i.seccion || "—")}</span></td><td class="hm sm">${i.reg ? esc(i.reg.fecha) : "—"}</td><td class="st">${tagDe(i)}</td></tr>`;
+  return `<tr class="k-${i.ek}" data-c="${esc(i.curp)}" style="--i:${Math.min(k || 0, 30)}"><td><div class="person"><div class="pav">${esc(iniciales(nom))}</div><div><div class="nm">${esc(nom)} ${tipoTag(i)}</div><div class="sm">${sub}</div></div></div></td><td class="hm mono">${esc(i.curp)}</td><td><span class="loc">Dtto ${d2(i.distrito)} · ${esc(i.seccion || "—")}</span></td><td class="hm sm">${i.reg ? esc(i.reg.fecha) : "—"}</td><td class="st">${tagDe(i)}</td></tr>`;
 }
 function pintarLista(){
   const base = filtrar();
@@ -1092,6 +1143,7 @@ function pintarLista(){
 }
 let qT; $("q").addEventListener("input", () => { clearTimeout(qT); qT = setTimeout(() => { shown = 100; pintarLista(); }, 180); });
 $("fd").onchange = () => { shown = 100; pintarLista(); };
+$("ft").onchange = () => { shown = 100; pintarLista(); };
 function setEstado(e){ estado = e; shown = 100; document.querySelectorAll("#chips .chip").forEach(c => c.classList.toggle("on", c.dataset.e === e)); pintarLista(); }
 $("chips").onclick = e => { const c = e.target.closest(".chip"); if (c) setEstado(c.dataset.e); };
 
@@ -1102,6 +1154,7 @@ async function detalle(curp){
   $("dName").textContent = nom; $("dSub").innerHTML = tagDe(i);
   $("dPh").innerHTML = R ? `<span class="spinner dark"></span>` : `<svg width="46" height="46" viewBox="0 0 24 24" fill="#cfc6c9"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>`;
   $("dKv").innerHTML = `<div><b>CURP</b><span class="mono">${esc(i.curp)}</span></div><div><b>Distrito</b>${d2(i.distrito)} · ${DISTRITOS[i.distrito] || ""}</div><div><b>Sección</b>${esc(i.seccion || "—")}</div>` +
+    (!i.fuera ? `<div><b>Tipo</b><span class="tsw" id="dTipo"><button type="button" data-t="ESTRUCTURA" class="${i.tipo === "ESTRUCTURA" ? "on" : ""}">Estructura</button><button type="button" data-t="REFUERZO" class="${i.tipo === "REFUERZO" ? "on" : ""}">Refuerzo</button></span></div>` : "") +
     (i.nombre && !i.fuera ? `<div><b>En base</b>${esc(i.nombre)}</div>` : "") + (i.tel ? `<div><b>Tel.</b><a href="tel:${esc(i.tel)}">${esc(i.tel)}</a></div>` : "") +
     (R && R.solicitud ? `<div><b>Solicitud</b><span style="color:#7c3aed;font-weight:700">Su distrital pidió otra descarga</span></div>` : "");
   $("dGaf").style.display = "none"; $("dGaf").removeAttribute("src");
@@ -1129,6 +1182,13 @@ async function detalle(curp){
   if (!i.fuera) b += `<button class="btn btn-danger full" id="dBase" type="button">Eliminar de la base</button>`;
   b += `</div>`; if (!R) b = b.replace('<div class="mb">', '<div class="sec">Acciones</div><div class="mb">');
   $("dBtns").innerHTML = b; $("ovDet").classList.add("show");
+  if ($("dTipo")) $("dTipo").onclick = async e => {
+    const t = e.target.closest("button"); if (!t || t.classList.contains("on")) return;
+    const sec = SBY.get(parseInt(i.seccion, 10));
+    if (sec && ((t.dataset.t === "ESTRUCTURA") !== (sec[4] > 0)) && !confirm(`Ojo: la sección ${i.seccion} es de ${sec[4] > 0 ? "ESTRUCTURA" : "REFUERZO"}. ¿Cambiarlo a ${t.dataset.t} de todos modos?`)) return;
+    try { const r = await api({ action:"tipoBase", curp, tipo:t.dataset.t }); if (!r.ok) throw new Error(r.error); i.tipo = t.dataset.t; $("dTipo").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === t)); toast("Ahora es COT " + t.dataset.t.toLowerCase()); cargar(); }
+    catch(err){ if (err.message !== "sesion") toast(err.message); }
+  };
   if ($("dBase")) $("dBase").onclick = async () => {
     const txt = R
       ? `¿Eliminar a ${nom} de la base?\n\nTambién se borrará su gafete ya hecho (su carpeta se va a la papelera de Drive) y ya no podrá entrar con su CURP.`
@@ -1443,16 +1503,16 @@ function xlsx(titulo, headers, rows){
   ]);
 }
 function exportar(tipo){
-  const d = $("fd").value, q = $("q").value;
-  const base = items.filter(i => !i.fuera && (!d || i.distrito === Number(d)));
+  const d = $("fd").value, ft = $("ft").value;
+  const base = items.filter(i => !i.fuera && (!d || i.distrito === Number(d)) && (!ft || (ft === "SIN" ? !i.tipo : i.tipo === ft)));
   const list = base.filter(i => tipo === "falta" ? !i.reg : !!i.reg).sort((a, b) => a.distrito - b.distrito || String(a.seccion).localeCompare(String(b.seccion), "es", { numeric:true }));
   if (!list.length){ toast(tipo === "falta" ? "No hay pendientes en ese filtro" : "Nadie tiene gafete en ese filtro"); return; }
   const est = { rev:"POR REVISAR", val:"VALIDADO", des:"DESCARGADO", rec:"RECHAZADO" };
-  const dTxt = d ? `Distrito ${d2(d)}` : "Todos los distritos", hoy = new Date().toLocaleDateString("es-MX");
+  const dTxt = (d ? `Distrito ${d2(d)}` : "Todos los distritos") + (ft === "ESTRUCTURA" ? " · Estructura" : ft === "REFUERZO" ? " · Refuerzo" : ""), hoy = new Date().toLocaleDateString("es-MX");
   const blob = tipo === "falta"
-    ? xlsx(`COT que les falta hacer su gafete · ${dTxt} · ${hoy}`, ["DISTRITO","SECCION","NOMBRE","CURP","TELEFONO"], list.map(i => [d2(i.distrito), i.seccion, i.nombre, i.curp, i.tel]))
-    : xlsx(`COT que ya tienen gafete · ${dTxt} · ${hoy}`, ["DISTRITO","SECCION","NOMBRE","CURP","TELEFONO","ESTADO","FECHA ENVIO"], list.map(i => [d2(i.distrito), i.seccion, i.reg.nombres + " " + i.reg.apellidos, i.curp, i.tel, est[i.ek] || "", i.reg.fecha]));
-  bajar(blob, `COT_${tipo === "falta" ? "les_falta" : "ya_tienen"}_${d ? "Dtto" + d2(d) : "todos"}.xlsx`);
+    ? xlsx(`COT que les falta hacer su gafete · ${dTxt} · ${hoy}`, ["DISTRITO","SECCION","TIPO","NOMBRE","CURP","TELEFONO"], list.map(i => [d2(i.distrito), i.seccion, i.tipo || "SIN TIPO", i.nombre, i.curp, i.tel]))
+    : xlsx(`COT que ya tienen gafete · ${dTxt} · ${hoy}`, ["DISTRITO","SECCION","TIPO","NOMBRE","CURP","TELEFONO","ESTADO","FECHA ENVIO"], list.map(i => [d2(i.distrito), i.seccion, i.tipo || "SIN TIPO", i.reg.nombres + " " + i.reg.apellidos, i.curp, i.tel, est[i.ek] || "", i.reg.fecha]));
+  bajar(blob, `COT_${tipo === "falta" ? "les_falta" : "ya_tienen"}${ft && ft !== "SIN" ? "_" + ft.toLowerCase() : ""}_${d ? "Dtto" + d2(d) : "todos"}.xlsx`);
   toast(`Excel descargado (${list.length})`);
 }
 $("bXF").onclick = () => exportar("falta");
@@ -1530,18 +1590,62 @@ $("bTxt").addEventListener("input", () => {
   const f = leerBase(), ok = f.filter(r => RE_CURP.test(r[0])).length;
   $("bPrev").textContent = f.length ? `${ok} filas con CURP válida${f.length - ok ? ` · ${f.length - ok} se van a ignorar (CURP inválida)` : ""}` : "";
 });
-async function importar(filas, modo, btn){
+function preguntarTipo(n, modo){
+  return new Promise(res => {
+    msg(`<div class="ctr"><div class="bigIco" style="background:#f6e9ec">🗂️</div><h3>¿Qué tipo de COT son?</h3>
+      <p class="note">Vas a ${modo === "reemplazar" ? "reemplazar" : "cargar"} <b>${n.toLocaleString("es-MX")}</b> ${n === 1 ? "persona" : "personas"}. El gafete es el mismo; esto es para tu control.</p></div>
+      <div class="tpick"><button type="button" data-t="ESTRUCTURA" class="tE"><b>COT Estructura</b><span>Solo pueden usar las 423 secciones de estructura</span></button>
+      <button type="button" data-t="REFUERZO" class="tR"><b>COT Refuerzo</b><span>Usan las 1,887 secciones restantes</span></button></div>
+      <button class="btn btn-sec" type="button" id="tpNo" style="width:100%;margin-top:10px">Cancelar</button>`);
+    $("msgBox").querySelectorAll(".tpick button").forEach(b => b.onclick = () => res(b.dataset.t));
+    $("tpNo").onclick = () => { closeMsg(); res(null); };
+  });
+}
+function revisarFilas(filas, tipo){
+  const occ = ocupacion(), cur = new Set(filas.map(r => r[0])), vistas = new Map(), prob = [];
+  filas.forEach(r => {
+    const s = parseInt(r[3], 10); if (!s) return;
+    const c = SBY.get(s), quien = (occ.get(s) || []).filter(i => !cur.has(i.curp));
+    let p = "";
+    if (!c) p = "La sección no existe";
+    else if ((c[4] > 0) !== (tipo === "ESTRUCTURA")) p = `Es sección de ${c[4] > 0 ? "estructura" : "refuerzo"}`;
+    else if (Number(r[2]) && c[0] !== Number(r[2])) p = `Es del Distrito ${d2(c[0])}`;
+    else if (quien.length) p = "Ya la tiene " + (quien[0].reg ? quien[0].reg.nombres + " " + quien[0].reg.apellidos : quien[0].nombre);
+    else if (vistas.has(s)) p = "Repetida en el archivo";
+    vistas.set(s, 1);
+    if (p) prob.push([r, p]);
+  });
+  return prob;
+}
+async function importar(filas, modo, btn, tipo){
   filas = filas.filter(r => RE_CURP.test(r[0]));
   if (!filas.length){ toast("No hay filas con CURP válida"); return false; }
-  if (modo === "reemplazar" && !confirm(`Se va a BORRAR la base actual y se cargarán ${filas.length} personas. Los gafetes ya hechos no se borran. ¿Continuar?`)) return false;
+  if (!tipo) tipo = await preguntarTipo(filas.length, modo);
+  if (!tipo) return false;
+  const prob = revisarFilas(filas, tipo);
+  if (prob.length){
+    const seguir = await new Promise(res => {
+      msg(`<div class="ctr k-rev"><div class="bigIco">⚠️</div><h3>${prob.length} ${prob.length === 1 ? "sección no cuadra" : "secciones no cuadran"}</h3>
+        <p class="note">Las cargaste como <b>COT ${tipo.toLowerCase()}</b>. Revisa estas antes de seguir:</p></div>
+        <div style="overflow:auto;max-height:260px"><table class="pv"><thead><tr><th>Nombre</th><th>Secc.</th><th>Problema</th></tr></thead><tbody>
+        ${prob.slice(0, 80).map(([r, p]) => `<tr class="bad"><td>${esc(r[1])}</td><td>${esc(r[3])}</td><td>${esc(p)}</td></tr>`).join("")}</tbody></table></div>
+        ${prob.length > 80 ? `<p class="note">Y ${prob.length - 80} más.</p>` : ""}
+        <div class="mb" style="margin-top:12px"><button class="btn btn-sec" type="button" id="pbNo">Cancelar y corregir</button><button class="btn btn-danger" type="button" id="pbSi">Cargar así</button></div>`);
+      $("pbNo").onclick = () => { closeMsg(); res(false); }; $("pbSi").onclick = () => res(true);
+    });
+    if (!seguir) return false;
+  }
+  if (modo === "reemplazar" && !confirm(`Se van a BORRAR todos los COT ${tipo.toLowerCase()} de la base y se cargarán ${filas.length} personas nuevas. Los COT del otro tipo y los gafetes ya hechos no se borran. ¿Continuar?`)) return false;
+  closeMsg();
+  filas = filas.map(r => r.slice(0, 5).concat([tipo]));
   busy(btn, true, "Cargando...");
   try {
     let agregadas = 0, omitidas = 0;
     for (let i = 0; i < filas.length; i += 1500){
-      const r = await api({ action:"importarBase", modo: i === 0 ? modo : "agregar", filas: filas.slice(i, i + 1500) });
+      const r = await api({ action:"importarBase", modo: i === 0 ? modo : "agregar", tipo, filas: filas.slice(i, i + 1500) });
       if (!r.ok) throw new Error(r.error); agregadas += r.agregadas; omitidas += r.omitidas;
     }
-    toast(`${agregadas} agregadas${omitidas ? ` · ${omitidas} ya estaban` : ""}`); cargar(); busy(btn, false); return true;
+    toast(`${agregadas} COT ${tipo.toLowerCase()} agregados${omitidas ? ` · ${omitidas} ya estaban` : ""}`); cargar(); busy(btn, false); return true;
   } catch(e){ if (e.message !== "sesion") toast(e.message); }
   busy(btn, false); return false;
 }
@@ -1559,14 +1663,15 @@ function ocupacion(){
 }
 // ---- Selector de sección al agregar persona ----
 function pintarPicker(){
-  const d = Number($("oD").value), q = $("oS").value.trim().toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, ""), occ = ocupacion();
-  const libres = SCAT.s.filter(r => r[0] === d && !occ.has(r[1]));
+  const d = Number($("oD").value), tp = $("oTp").value, q = $("oS").value.trim().toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, ""), occ = ocupacion();
+  const libres = SCAT.s.filter(r => r[0] === d && (tp === "ESTRUCTURA" ? r[4] > 0 : r[4] === 0) && !occ.has(r[1]));
   $("oSCnt").textContent = d ? `· ${libres.length} disponibles` : "";
   const list = libres.filter(r => !q || String(r[1]).startsWith(q) || r[3].toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, "").includes(q)).slice(0, 120);
-  $("oSDrop").innerHTML = `<div class="sh">${list.length ? `Secciones disponibles · Distrito ${d2(d)}` : "No hay secciones disponibles con esa búsqueda"}</div>` +
+  $("oSDrop").innerHTML = `<div class="sh">${list.length ? `Secciones de ${tp === "ESTRUCTURA" ? "ESTRUCTURA" : "REFUERZO"} disponibles · Distrito ${d2(d)}` : "No hay secciones disponibles con esa búsqueda"}</div>` +
     list.map(r => `<div class="so" data-s="${r[1]}"><b>${r[1]}</b><span>${esc(MUNS[r[2]])} · ${esc(r[3].length > 90 ? r[3].slice(0, 90) + "…" : r[3])}${r[4] === 1 ? `<em>⚠ En estructura: ${esc(r[5])}</em>` : ""}</span></div>`).join("");
 }
-$("oD").addEventListener("change", () => { const ok = !!$("oD").value; $("oS").disabled = !ok; $("oS").value = ""; $("oS").placeholder = ok ? "Toca para elegir" : "Elige distrito primero"; pintarPicker(); });
+function prepPicker(){ const ok = !!$("oD").value && !!$("oTp").value; $("oS").disabled = !ok; $("oS").value = ""; $("oS").placeholder = ok ? "Toca para elegir" : "Elige tipo y distrito"; if (ok) pintarPicker(); else $("oSCnt").textContent = ""; }
+$("oD").addEventListener("change", prepPicker); $("oTp").addEventListener("change", prepPicker);
 $("oS").addEventListener("focus", () => { pintarPicker(); $("oSDrop").classList.add("show"); });
 $("oS").addEventListener("input", () => { pintarPicker(); $("oSDrop").classList.add("show"); });
 $("oSDrop").addEventListener("pointerdown", e => { const o = e.target.closest(".so"); if (!o) return; e.preventDefault(); $("oS").value = o.dataset.s; $("oSDrop").classList.remove("show"); });
@@ -1575,30 +1680,31 @@ document.addEventListener("pointerdown", e => { if (!e.target.closest(".spick"))
 // ---- Apartado de secciones ----
 let sEst = "todas", sShown = 150;
 function filasSecc(){
-  const occ = ocupacion(), d = $("sD").value, q = $("sQ").value.trim().toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-  const todas = SCAT.s.filter(r => !d || r[0] === Number(d)).map(r => {
+  const occ = ocupacion(), d = $("sD").value, st = $("sT").value, q = $("sQ").value.trim().toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const todas = SCAT.s.filter(r => (!d || r[0] === Number(d)) && (!st || (st === "E" ? r[4] > 0 : r[4] === 0))).map(r => {
     const who = occ.get(r[1]) || [];
-    return { r, who, k: who.length > 1 ? "dup" : who.length ? "ocu" : "dis" };
+    const mal = who.some(i => i.tipo && (i.tipo === "ESTRUCTURA") !== (r[4] > 0));
+    return { r, who, mal, k: who.length > 1 ? "dup" : who.length ? "ocu" : "dis" };
   });
   const hay = x => !q || (String(x.r[1]) + " " + x.r[3] + " " + MUNS[x.r[2]] + " " + x.r[5] + " " + x.who.map(i => (i.reg ? i.reg.nombres + " " + i.reg.apellidos : i.nombre)).join(" ")).toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, "").includes(q);
   const base = todas.filter(hay);
-  const cuenta = { todas: base.length, dis: base.filter(x => x.k === "dis").length, ocu: base.filter(x => x.k !== "dis").length, est: base.filter(x => x.k === "dis" && x.r[4] === 1).length, dup: base.filter(x => x.k === "dup").length };
-  const list = base.filter(x => sEst === "todas" || (sEst === "dis" && x.k === "dis") || (sEst === "ocu" && x.k !== "dis") || (sEst === "est" && x.k === "dis" && x.r[4] === 1) || (sEst === "dup" && x.k === "dup"));
+  const cuenta = { todas: base.length, dis: base.filter(x => x.k === "dis").length, ocu: base.filter(x => x.k !== "dis").length, est: base.filter(x => x.k === "dis" && x.r[4] === 1).length, dup: base.filter(x => x.k === "dup").length, mal: base.filter(x => x.mal).length };
+  const list = base.filter(x => sEst === "todas" || (sEst === "dis" && x.k === "dis") || (sEst === "ocu" && x.k !== "dis") || (sEst === "est" && x.k === "dis" && x.r[4] === 1) || (sEst === "dup" && x.k === "dup") || (sEst === "mal" && x.mal));
   return { todas, list, cuenta };
 }
 function pintarSecc(){
   if (!DATA) return;
   const { todas, list, cuenta } = filasSecc();
   anim($("sTot"), todas.length); anim($("sDis"), todas.filter(x => x.k === "dis").length); anim($("sOcu"), todas.filter(x => x.k !== "dis").length); anim($("sDup"), todas.filter(x => x.k === "dup").length);
-  $("scT").textContent = cuenta.todas; $("scD").textContent = cuenta.dis; $("scO").textContent = cuenta.ocu; $("scE").textContent = cuenta.est; $("scR").textContent = cuenta.dup;
+  $("scT").textContent = cuenta.todas; $("scD").textContent = cuenta.dis; $("scO").textContent = cuenta.ocu; $("scE").textContent = cuenta.est; $("scR").textContent = cuenta.dup; $("scM").textContent = cuenta.mal;
   $("sNote").innerHTML = { todas:"", dis:"Secciones que ningún COT tiene todavía. Puedes asignarlas en <b>Base · Agregar una persona</b>.", ocu:"Secciones que ya tiene un COT en la base. Toca el nombre para ver su gafete.",
-    est:"Siguen libres en este sistema, pero en tu estructura ya tienen un COT asignado (nombre en amarillo). Revisa que esa persona esté en la base.", dup:"⚠ Dos o más COT tienen la misma sección. Corrige la sección de alguno en la base." }[sEst];
+    est:"Siguen libres en este sistema, pero en tu estructura ya tienen un COT asignado (nombre en amarillo). Revisa que esa persona esté en la base.", dup:"⚠ Dos o más COT tienen la misma sección. Corrige la sección de alguno en la base.", mal:"⚠ COT de refuerzo en una sección de estructura, o al revés. Las 423 secciones de estructura son solo para COT estructura." }[sEst];
   $("sTb").innerHTML = list.slice(0, sShown).map((x, k) => {
     const r = x.r;
     const estado = x.k === "dis"
       ? `<span class="tag disp">Disponible</span>${r[4] === 1 ? `<div class="sm" style="color:#9a6a00;margin-top:4px">En estructura: ${esc(r[5])}</div>` : ""}`
-      : `<div class="who2">${x.k === "dup" ? `<span class="tag rec">Repetida · ${x.who.length} COT</span>` : `<span class="tag ocup">Ocupada</span>`}${x.who.map(i => `<a data-c="${esc(i.curp)}">${esc(i.reg ? i.reg.nombres + " " + i.reg.apellidos : i.nombre)}</a>${TAGS[i.ek] ? `<span>${TAGS[i.ek]}</span>` : ""}`).join("")}</div>`;
-    return `<tr class="sx-${x.k}" style="--i:${Math.min(k, 30)}"><td><span class="sn">${r[1]}</span></td><td><span class="loc">Dtto ${d2(r[0])}</span><div class="sm" style="margin-top:4px">${esc(MUNS[r[2]])}</div></td><td class="hm"><div class="col">${esc(r[3])}</div></td><td>${estado}</td></tr>`;
+      : `<div class="who2">${x.k === "dup" ? `<span class="tag rec">Repetida · ${x.who.length} COT</span>` : `<span class="tag ocup">Ocupada</span>`}${x.who.map(i => `<a data-c="${esc(i.curp)}">${esc(i.reg ? i.reg.nombres + " " + i.reg.apellidos : i.nombre)}</a><span>${tipoTag(i)}</span>${TAGS[i.ek] ? `<span>${TAGS[i.ek]}</span>` : ""}`).join("")}</div>`;
+    return `<tr class="sx-${x.k}" style="--i:${Math.min(k, 30)}"><td><span class="sn">${r[1]}</span><div style="margin-top:4px">${r[4] > 0 ? '<span class="tag te">Estructura</span>' : '<span class="tag tf">Refuerzo</span>'}</div>${x.mal ? '<div class="sm" style="color:#6d28d9;margin-top:4px">⚠ No corresponde</div>' : ""}</td><td><span class="loc">Dtto ${d2(r[0])}</span><div class="sm" style="margin-top:4px">${esc(MUNS[r[2]])}</div></td><td class="hm"><div class="col">${esc(r[3])}</div></td><td>${estado}</td></tr>`;
   }).join("") || `<tr><td colspan="4"><div class="empty"><span class="big">🗺️</span>No hay secciones con ese filtro.</div></td></tr>`;
   $("sMore").innerHTML = list.length > sShown ? `<button class="btn btn-sec" id="sMas" type="button">Ver más (${(list.length - sShown).toLocaleString("es-MX")})</button>` : "";
   if ($("sMas")) $("sMas").onclick = () => { sShown += 300; pintarSecc(); };
@@ -1607,29 +1713,32 @@ function pintarSecc(){
 $("sChips").onclick = e => { const c = e.target.closest(".chip"); if (!c) return; sEst = c.dataset.s; sShown = 150; $("sChips").querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === c)); pintarSecc(); };
 let sqT; $("sQ").addEventListener("input", () => { clearTimeout(sqT); sqT = setTimeout(() => { sShown = 150; pintarSecc(); }, 200); });
 $("sD").onchange = () => { sShown = 150; pintarSecc(); };
+$("sT").onchange = () => { sShown = 150; pintarSecc(); };
 $("sXls").onclick = () => {
   const { list } = filasSecc(); if (!list.length){ toast("No hay secciones en esta lista"); return; }
   const d = $("sD").value, nom = { todas:"todas", dis:"disponibles", ocu:"ocupadas", est:"disponibles_con_estructura", dup:"repetidas" }[sEst];
-  const rows = list.map(x => [d2(x.r[0]), MUNS[x.r[2]], x.r[1], x.k === "dis" ? "DISPONIBLE" : x.k === "dup" ? "REPETIDA" : "OCUPADA",
+  const rows = list.map(x => [d2(x.r[0]), MUNS[x.r[2]], x.r[1], x.r[4] > 0 ? "ESTRUCTURA" : "REFUERZO", x.k === "dis" ? "DISPONIBLE" : x.k === "dup" ? "REPETIDA" : "OCUPADA",
     x.who.map(i => i.reg ? i.reg.nombres + " " + i.reg.apellidos : i.nombre).join(" / "), x.who.map(i => i.curp).join(" / "), x.r[5] || "", x.r[3]]);
   bajar(xlsx(`Secciones ${nom.replace(/_/g, " ")} · ${d ? "Distrito " + d2(d) : "Todos los distritos"} · ${new Date().toLocaleDateString("es-MX")}`,
-    ["DISTRITO","MUNICIPIO","SECCION","ESTADO","COT EN EL SISTEMA","CURP","COT EN ESTRUCTURA","COLONIAS"], rows), `Secciones_${nom}_${d ? "Dtto" + d2(d) : "todos"}.xlsx`);
+    ["DISTRITO","MUNICIPIO","SECCION","TIPO","ESTADO","COT EN EL SISTEMA","CURP","COT EN ESTRUCTURA","COLONIAS"], rows), `Secciones_${nom}_${d ? "Dtto" + d2(d) : "todos"}.xlsx`);
   toast(`Excel descargado (${list.length})`);
 };
 
 // --- Una persona
 $("oGo").onclick = async () => {
   const f = fila5([$("oC").value, $("oN").value, $("oD").value, $("oS").value, $("oT").value]);
+  if (!$("oTp").value){ toast("Elige si es COT de estructura o de refuerzo"); $("oTp").focus(); return; }
   if (!RE_CURP.test(f[0])){ toast("Revisa la CURP: deben ser 18 caracteres válidos"); $("oC").focus(); return; }
   if (f[1].split(" ").length < 2){ toast("Escribe el nombre completo"); $("oN").focus(); return; }
   if (!f[2]){ toast("Elige el distrito"); $("oD").focus(); return; }
   if (f[3]){
     const r = SBY.get(Number(f[3])), occ = ocupacion().get(Number(f[3]));
     if (!r){ toast("Esa sección no existe en Baja California"); $("oS").focus(); return; }
+    if ((r[4] > 0) !== ($("oTp").value === "ESTRUCTURA")){ toast(`La sección ${f[3]} es de ${r[4] > 0 ? "ESTRUCTURA" : "REFUERZO"}, no de ${$("oTp").value}`); $("oS").focus(); return; }
     if (r[0] !== Number(f[2])){ toast(`La sección ${f[3]} es del Distrito ${d2(r[0])}, no del ${d2(f[2])}`); $("oS").focus(); return; }
     if (occ && occ.length){ toast(`La sección ${f[3]} ya la tiene ${occ[0].reg ? occ[0].reg.nombres + " " + occ[0].reg.apellidos : occ[0].nombre}`); $("oS").focus(); return; }
   }
-  if (await importar([f], "agregar", $("oGo"))){ ["oC","oN","oS","oT"].forEach(id => $(id).value = ""); $("oD").value = ""; $("oS").disabled = true; $("oS").placeholder = "Elige distrito primero"; $("oSCnt").textContent = ""; }
+  if (await importar([f], "agregar", $("oGo"), $("oTp").value)){ ["oC","oN","oS","oT"].forEach(id => $(id).value = ""); $("oD").value = ""; $("oTp").value = ""; prepPicker(); }
 };
 
 // --- Subir archivo (.xlsx sin librerías)
@@ -1699,7 +1808,7 @@ async function abrirArchivo(file){
       <div style="overflow:auto;max-height:260px"><table class="pv"><thead><tr><th>CURP</th><th>Nombre</th><th>Dtto</th><th>Secc.</th><th>Tel.</th></tr></thead><tbody>
       ${filas.slice(0, 50).map(r => `<tr class="${RE_CURP.test(r[0]) ? "" : "bad"}">${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
       ${filas.length > 50 ? `<p class="note">Mostrando 50 de ${filas.length} filas.</p>` : ""}
-      <div class="mb" style="margin-top:12px"><button class="btn btn-main" id="fAdd" type="button">Agregar a la base</button><button class="btn btn-danger" id="fRep" type="button">Reemplazar toda la base</button><button class="btn btn-sec full" type="button" onclick="closeMsg()">Cancelar</button></div>`);
+      <div class="mb" style="margin-top:12px"><button class="btn btn-main" id="fAdd" type="button">Agregar a la base</button><button class="btn btn-danger" id="fRep" type="button">Reemplazar los de ese tipo</button><button class="btn btn-sec full" type="button" onclick="closeMsg()">Cancelar</button></div>`);
     $("fAdd").onclick = async () => { if (await importar(ok, "agregar", $("fAdd"))) closeMsg(); };
     $("fRep").onclick = async () => { if (await importar(ok, "reemplazar", $("fRep"))) closeMsg(); };
   } catch(e){ toast(e.message || "No se pudo leer el archivo"); }
