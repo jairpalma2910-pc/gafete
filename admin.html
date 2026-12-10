@@ -77,7 +77,7 @@
   .ico{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
   /* ---- Barra lateral ---- */
-  .side{position:sticky;top:0;height:100vh;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 14px;gap:6px;z-index:30}
+  .side{position:sticky;top:0;height:100vh;overflow-y:auto;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 14px;gap:6px;z-index:30}
   .side .logo{display:block;width:100%;max-width:200px;margin:4px 8px 18px}
   .me{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#fbf4f6,#f7eef1);border:1px solid #f0e2e6;border-radius:14px;padding:10px 12px;margin-bottom:12px}
   .me .av{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--g2),var(--g3));color:#fff;display:grid;place-items:center;font-weight:800;font-size:16px;flex:none;box-shadow:0 4px 10px rgba(122,31,48,.3)}
@@ -453,7 +453,11 @@
   @media(max-width:760px){.tgrid{grid-template-columns:1fr}}
 
   /* ---- Selector de programa ---- */
-  .progBar{display:none;align-items:center;gap:12px;margin:-6px 0 20px;flex-wrap:wrap}
+  .topRow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:-6px 0 20px}
+  .refBox{display:flex;align-items:center;gap:10px;margin-left:auto}
+  .refT{font-size:12px;color:var(--muted);font-weight:600}
+  .refBtn.girando .ico{animation:spin .8s linear infinite}
+  .progBar{display:none;align-items:center;gap:12px;flex-wrap:wrap}
   .progBar.show{display:flex}
   .progBar>span{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
   .progSw{display:inline-grid;grid-template-columns:1fr 1fr;background:#fff;border:1px solid var(--line);border-radius:16px;padding:5px;gap:5px;box-shadow:var(--sh)}
@@ -651,9 +655,12 @@
     <div id="who" style="display:none"></div>
 
     <div class="wrap">
+      <div class="topRow">
       <div class="progBar" id="progBar">
         <span>Estás viendo:</span>
         <div class="progSw" id="progSw"><button type="button" data-g="COT" class="on"><b>COT</b><small>Distritos</small></button><button type="button" data-g="SO"><b>Secretaría de Organización</b><small>Te llegan a ti</small></button></div>
+      </div>
+      <div class="refBox"><span class="refT" id="refT"></span><button class="btn btn-sec refBtn" id="bRef2" type="button"><svg class="ico"><use href="#i-ref"/></svg>Actualizar</button></div>
       </div>
       <!-- ============ RESUMEN ============ -->
       <div class="pane on" id="pRes">
@@ -1019,15 +1026,24 @@ function llenarMunicipios(sel){
 async function cargar(){
   const sk = `<div class="skel"></div>`.repeat(4);
   $("dists").innerHTML = sk; if (!DATA){ $("tb").innerHTML = `<tr><td colspan="5">${sk}</td></tr>`; $("dGrid").innerHTML = sk; }
-  busy($("bRefresh"), true);
+  busy($("bRefresh"), true); $("bRef2").classList.add("girando"); $("bRef2").disabled = true;
   try {
     const r = await api({ action:"datos" });
     if (!r.ok) throw new Error(r.error);
     DATA = r; cacheArch.clear(); armar(); if (me.rol === "ADMIN"){ pintarResumen(); pintarLista(); if ($("pSecc").classList.contains("on")) pintarSecc(); } else pintarDistrital();
   } catch(e){ if (e.message !== "sesion"){ const t = `<div class="empty">No se pudieron cargar los datos. ${esc(e.message)}</div>`; $("dists").innerHTML = t; $("dGrid").innerHTML = t; } }
-  busy($("bRefresh"), false);
+  busy($("bRefresh"), false); $("bRef2").classList.remove("girando"); $("bRef2").disabled = false;
+  if (DATA){ ultimaCarga = Date.now(); pintarRefT(); }
 }
-$("bRefresh").onclick = () => { cargar(); toast("Actualizando..."); };
+let ultimaCarga = 0;
+function pintarRefT(){
+  if (!ultimaCarga) return;
+  const m = Math.floor((Date.now() - ultimaCarga) / 60000);
+  $("refT").textContent = m < 1 ? "Actualizado hace un momento" : `Actualizado hace ${m} min`;
+}
+setInterval(pintarRefT, 30000);
+$("bRef2").onclick = () => { cargar(); if (me && me.rol === "ADMIN" && $("pUsr").classList.contains("on")) cargarUsuarios(); toast("Actualizando..."); };
+$("bRefresh").onclick = () => $("bRef2").click();
 function claveEst(r){ if (!r) return "p"; return EST[r.estado] || "rev"; }
 function armar(){
   const reg = new Map(DATA.registros.map(r => [r.curp, r]));
