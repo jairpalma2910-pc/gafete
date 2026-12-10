@@ -132,6 +132,12 @@
   .flipper.back{transform:rotateY(180deg)}
   .face{width:100%;display:block;border-radius:8px;box-shadow:0 10px 30px rgba(60,10,20,.22);backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff}
   .face.b{position:absolute;inset:0;transform:rotateY(180deg)}
+  /* Marca de agua solo en pantalla (el gafete que se guarda sale limpio) */
+  .wm{position:absolute;inset:0;border-radius:8px;pointer-events:none;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(1px);
+       background:url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22230%22%20height%3D%22150%22%20viewBox%3D%220%200%20230%20150%22%3E%3Cg%20transform%3D%22rotate%28-32%20115%2075%29%22%20font-family%3D%22Montserrat%2CArial%2Csans-serif%22%20font-weight%3D%22800%22%20text-anchor%3D%22middle%22%3E%3Ctext%20x%3D%22115%22%20y%3D%2270%22%20font-size%3D%2217%22%20fill%3D%22rgba%2820%2C20%2C20%2C.20%29%22%20stroke%3D%22rgba%28255%2C255%2C255%2C.45%29%22%20stroke-width%3D%221.2%22%20paint-order%3D%22stroke%22%3EVISTA%20PREVIA%3C/text%3E%3Ctext%20x%3D%22115%22%20y%3D%2292%22%20font-size%3D%2212%22%20fill%3D%22rgba%2820%2C20%2C20%2C.20%29%22%20stroke%3D%22rgba%28255%2C255%2C255%2C.45%29%22%20stroke-width%3D%221%22%20paint-order%3D%22stroke%22%3ENO%20V%C3%81LIDO%20%C2%B7%20SIN%20VALOR%3C/text%3E%3C/g%3E%3C/svg%3E") repeat;background-size:150px auto}
+  .wm.b{transform:rotateY(180deg) translateZ(1px)}
+  .wm::after{content:"VISTA PREVIA";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-32deg);font:900 34px/1 Montserrat,Arial,sans-serif;letter-spacing:2px;color:rgba(255,255,255,.55);-webkit-text-stroke:1.5px rgba(122,31,48,.55);white-space:nowrap}
+  .scene.oculto .flipper{filter:blur(22px)}
   #preview{touch-action:none;cursor:grab}
   .dragtip{text-align:center;font-size:12px;color:var(--muted);margin-top:10px;min-height:16px}
 
@@ -573,6 +579,7 @@
       <div class="scene"><div class="flipper" id="flipper">
         <canvas class="face" id="preview"></canvas>
         <img class="face b" id="backImg" alt="Reverso del gafete">
+        <div class="wm"></div><div class="wm b"></div>
       </div></div>
       <div class="dragtip" id="dragtip"></div>
     </section>
@@ -1663,6 +1670,11 @@ async function registrarYDescargar(){
   }
 }
 // Evita guardar imágenes con clic derecho o presión larga
+// Si la app se va al fondo (cambiar de app, multitarea), se borra la vista previa
+const ocultarPrev = h => { const sc = document.querySelector(".scene"); if (sc) sc.classList.toggle("oculto", h); };
+document.addEventListener("visibilitychange", () => ocultarPrev(document.visibilityState === "hidden"));
+window.addEventListener("pagehide", () => ocultarPrev(true)); window.addEventListener("pageshow", () => ocultarPrev(false));
+window.addEventListener("blur", () => ocultarPrev(true)); window.addEventListener("focus", () => ocultarPrev(false));
 document.addEventListener("contextmenu", e => { if (e.target.closest("img,canvas,.flip3d,.prev,.reg,.blk")) e.preventDefault(); });
 document.addEventListener("dragstart", e => { if (e.target.tagName === "IMG" || e.target.tagName === "CANVAS") e.preventDefault(); });
 
