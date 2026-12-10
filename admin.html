@@ -452,6 +452,21 @@
   .tsw button.on{background:#fff;color:var(--g2);box-shadow:0 2px 6px rgba(0,0,0,.1)}
   @media(max-width:760px){.tgrid{grid-template-columns:1fr}}
 
+  /* ---- Selector de programa ---- */
+  .progBar{display:none;align-items:center;gap:12px;margin:-6px 0 20px;flex-wrap:wrap}
+  .progBar.show{display:flex}
+  .progBar>span{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+  .progSw{display:inline-grid;grid-template-columns:1fr 1fr;background:#fff;border:1px solid var(--line);border-radius:16px;padding:5px;gap:5px;box-shadow:var(--sh)}
+  .progSw button{border:none;background:none;border-radius:12px;padding:9px 18px;cursor:pointer;font-family:inherit;text-align:left;transition:background .25s,color .25s,transform .2s var(--spring)}
+  .progSw button:hover{background:#f7f2f4}
+  .progSw button b{display:block;font-size:14px;color:var(--ink)}
+  .progSw button small{font-size:11px;color:var(--muted);font-weight:600}
+  .progSw button.on{background:linear-gradient(135deg,var(--g2),var(--g3));box-shadow:0 6px 14px rgba(122,31,48,.28)}
+  .progSw button.on b,.progSw button.on small{color:#fff}
+  .modo-so .solo-cot{display:none!important}
+  .modo-so .ringCard{background:linear-gradient(140deg,#5a3a07,#9a6400 55%,#c9971f)}
+  @media(max-width:760px){.progSw{width:100%}.progSw button{padding:8px 10px}.progSw button b{font-size:12.5px}}
+
   /* ---- Usuarios ---- */
   .ugrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
   .switch{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:700;cursor:pointer;user-select:none}
@@ -605,17 +620,17 @@
     <div class="navlbl">Menú</div>
     <nav id="tabs">
       <button class="tab on adm" data-p="pRes" type="button"><svg class="ico"><use href="#i-home"/></svg><span>Resumen<small>Avance general</small></span></button>
-      <button class="tab adm" data-p="pList" type="button"><svg class="ico"><use href="#i-list"/></svg><span>COT<small>Gafetes y estados</small></span><b class="nb" id="nbRev"></b></button>
+      <button class="tab adm" data-p="pList" type="button"><svg class="ico"><use href="#i-list"/></svg><span id="navList">COT<small>Gafetes y estados</small></span><b class="nb" id="nbRev"></b></button>
       <button class="tab dis" data-p="pDis" data-de="rev" type="button"><svg class="ico"><use href="#i-clock"/></svg><span>Por revisar<small>Valida o rechaza</small></span><b class="nb" id="nbDis"></b></button>
       <button class="tab dis" data-p="pDis" data-de="val" type="button"><svg class="ico"><use href="#i-down"/></svg><span>Por descargar<small>Listos para imprimir</small></span><b class="nb ok" id="nbDisV"></b></button>
       <button class="tab dis" data-p="pDis" data-de="des" type="button"><svg class="ico"><use href="#i-check"/></svg><span>Descargados<small>Ya los tienes</small></span></button>
       <button class="tab dis" data-p="pDis" data-de="rec" type="button"><svg class="ico"><use href="#i-x"/></svg><span>Rechazados<small>Esperan corrección</small></span></button>
-      <button class="tab adm" data-p="pSecc" type="button"><svg class="ico"><use href="#i-map"/></svg><span>Secciones<small>Disponibles y ocupadas</small></span></button>
+      <button class="tab adm solo-cot" data-p="pSecc" type="button"><svg class="ico"><use href="#i-map"/></svg><span>Secciones<small>Disponibles y ocupadas</small></span></button>
       <button class="tab adm" data-p="pUsr" type="button"><svg class="ico"><use href="#i-ucog"/></svg><span>Usuarios<small>Distritales y admins</small></span></button>
       <button class="tab adm" data-p="pBase" type="button"><svg class="ico"><use href="#i-db"/></svg><span>Base<small>Lista de COT</small></span></button>
     </nav>
     <div class="foot">
-      <button class="sbtn" id="bShare" type="button"><svg class="ico"><use href="#i-link"/></svg>Copiar link para COT</button>
+      <button class="sbtn" id="bShare" type="button"><svg class="ico"><use href="#i-link"/></svg><span id="lkTxt">Copiar link para COT</span></button>
       <button class="sbtn" id="bRefresh" type="button"><svg class="ico"><use href="#i-ref"/></svg>Actualizar</button>
       <button class="sbtn" id="bPass" type="button"><svg class="ico"><use href="#i-lock"/></svg>Cambiar contraseña</button>
       <button class="sbtn out" id="bOut" type="button"><svg class="ico"><use href="#i-out"/></svg>Salir</button>
@@ -635,6 +650,10 @@
     <div id="who" style="display:none"></div>
 
     <div class="wrap">
+      <div class="progBar" id="progBar">
+        <span>Estás viendo:</span>
+        <div class="progSw" id="progSw"><button type="button" data-g="COT" class="on"><b>COT</b><small>Distritos</small></button><button type="button" data-g="SO"><b>Secretaría de Organización</b><small>Te llegan a ti</small></button></div>
+      </div>
       <!-- ============ RESUMEN ============ -->
       <div class="pane on" id="pRes">
         <div class="ph1"><div><h2 id="hola">Hola 👋</h2><p>Así va el registro de gafetes. Toca cualquier número para ver a esas personas.</p></div></div>
@@ -644,12 +663,12 @@
             <div class="ring"><svg viewBox="0 0 120 120"><circle class="tk" cx="60" cy="60" r="50"/><circle class="ar" id="ringArc" cx="60" cy="60" r="50"/></svg><div class="v" id="kPct">0%</div></div>
             <div style="position:relative;z-index:1">
               <div class="t1">Avance total</div>
-              <div class="t2">COT con gafete enviado</div>
+              <div class="t2" id="heroT2">COT con gafete enviado</div>
               <div class="mini"><div><b id="kOk">–</b>ya lo enviaron</div><div><b id="kP">–</b>les falta</div></div>
             </div>
           </div>
           <div class="kpis">
-            <div class="kpi"><div class="t"><i><svg class="ico"><use href="#i-list"/></svg></i>COT en la base</div><div class="v" id="kTot">–</div></div>
+            <div class="kpi"><div class="t"><i><svg class="ico"><use href="#i-list"/></svg></i><span id="kTotL">COT en la base</span></div><div class="v" id="kTot">–</div></div>
             <div class="kpi k-rev"><div class="t"><i><svg class="ico"><use href="#i-clock"/></svg></i>Por revisar</div><div class="v" id="kRev">–</div></div>
             <div class="kpi k-val"><div class="t"><i><svg class="ico"><use href="#i-check"/></svg></i>Validados</div><div class="v" id="kVal">–</div></div>
             <div class="kpi k-des"><div class="t"><i><svg class="ico"><use href="#i-down"/></svg></i>Descargados</div><div class="v" id="kDes">–</div></div>
@@ -658,21 +677,21 @@
           </div>
         </div>
 
-        <div class="tgrid" id="tipoBox"></div>
+        <div class="tgrid solo-cot" id="tipoBox"></div>
 
         <div class="card">
           <h3><svg class="ico"><use href="#i-send"/></svg>¿Cómo va cada gafete?</h3>
-          <p class="desc">El camino de un gafete, de que el COT lo hace hasta que su distrital lo imprime. Toca un paso o busca a un COT para ver en qué va.</p>
+          <p class="desc"><span data-so="El camino de un gafete, de que la persona lo hace hasta que tú lo imprimes." data-cot="El camino de un gafete, de que el COT lo hace hasta que su distrital lo imprime.">El camino de un gafete, de que el COT lo hace hasta que su distrital lo imprime.</span> Toca un paso o busca a un COT para ver en qué va.</p>
           <div class="flow">
             <div class="fstep k-p" data-go="p"><div class="dot" id="fP">0</div><b>1 · Sin gafete</b><small>Están en la base pero no lo han hecho</small></div>
-            <div class="fstep k-rev" data-go="rev"><div class="dot" id="fRev">0</div><b>2 · Por revisar</b><small>Ya lo enviaron; su distrital lo debe revisar</small></div>
-            <div class="fstep k-val" data-go="val"><div class="dot" id="fVal">0</div><b>3 · Validado</b><small>Aprobado; falta que el distrital lo descargue</small></div>
-            <div class="fstep k-des" data-go="des"><div class="dot" id="fDes">0</div><b>4 · Descargado</b><small>El distrital ya lo tiene para imprimir</small></div>
+            <div class="fstep k-rev" data-go="rev"><div class="dot" id="fRev">0</div><b>2 · Por revisar</b><small data-so="Ya lo enviaron; falta que tú lo revises" data-cot="Ya lo enviaron; su distrital lo debe revisar">Ya lo enviaron; su distrital lo debe revisar</small></div>
+            <div class="fstep k-val" data-go="val"><div class="dot" id="fVal">0</div><b>3 · Validado</b><small data-so="Aprobado; listo para descargarlo e imprimirlo" data-cot="Aprobado; falta que el distrital lo descargue">Aprobado; falta que el distrital lo descargue</small></div>
+            <div class="fstep k-des" data-go="des"><div class="dot" id="fDes">0</div><b>4 · Descargado</b><small data-so="Ya lo descargaste para imprimir" data-cot="El distrital ya lo tiene para imprimir">El distrital ya lo tiene para imprimir</small></div>
           </div>
-          <div class="fside" data-go="rec"><svg class="ico"><use href="#i-x"/></svg><span><b id="fRec">0</b> rechazados · esperan que el COT lo corrija</span></div>
+          <div class="fside" data-go="rec"><svg class="ico"><use href="#i-x"/></svg><span><b id="fRec">0</b> rechazados · <span data-so="esperan que lo corrijan" data-cot="esperan que el COT lo corrija">esperan que el COT lo corrija</span></span></div>
           <div class="fbox">
             <div class="fbar">
-              <div class="search"><svg class="ico"><use href="#i-search"/></svg><input class="inp" id="fQ" placeholder="Busca un COT por nombre, CURP o sección"></div>
+              <div class="search"><svg class="ico"><use href="#i-search"/></svg><input class="inp" id="fQ" placeholder="Busca a alguien por nombre, CURP o sección"></div>
               <select class="inp" id="fDto"></select>
               <div class="fsel" id="fSel"><span id="fSelTxt">Todos los estados</span><button type="button" id="fClr" aria-label="Quitar filtro">✕</button></div>
             </div>
@@ -703,11 +722,11 @@
 
       <!-- ============ COT ============ -->
       <div class="pane" id="pList">
-        <div class="ph1"><div><h2>COT</h2><p>Todas las personas de la base y en qué paso va su gafete. Toca a alguien para ver su gafete, validarlo, dar permisos o borrarlo.</p></div></div>
+        <div class="ph1"><div><h2 id="hList">COT</h2><p>Todas las personas de la base y en qué paso va su gafete. Toca a alguien para ver su gafete, validarlo, dar permisos o borrarlo.</p></div></div>
         <div class="card">
           <div class="toolbar">
             <div class="search"><svg class="ico"><use href="#i-search"/></svg><input class="inp" id="q" placeholder="Buscar por nombre, CURP o sección"></div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><select class="inp" id="fd"></select><select class="inp" id="ft"><option value="">Estructura y refuerzo</option><option value="ESTRUCTURA">Solo COT estructura</option><option value="REFUERZO">Solo COT refuerzo</option><option value="SIN">Sin tipo asignado</option></select></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><select class="inp" id="fd"></select><select class="inp solo-cot" id="ft"><option value="">Estructura y refuerzo</option><option value="ESTRUCTURA">Solo COT estructura</option><option value="REFUERZO">Solo COT refuerzo</option><option value="SIN">Sin tipo asignado</option></select></div>
           </div>
           <div class="chips" id="chips">
             <button class="chip on" data-e="todos" type="button">Todos<span id="cT"></span></button>
@@ -856,7 +875,7 @@
           <div class="one">
             <div><label class="l">CURP</label><input class="inp" id="oC" maxlength="18" placeholder="18 caracteres" style="text-transform:uppercase"></div>
             <div class="wide"><label class="l">Nombre completo</label><input class="inp" id="oN" placeholder="Nombre(s) y apellidos" style="text-transform:uppercase"></div>
-            <div><label class="l">Tipo de COT</label><select class="inp" id="oTp"><option value="">Elegir</option><option value="ESTRUCTURA">Estructura</option><option value="REFUERZO">Refuerzo</option></select></div>
+            <div class="solo-cot"><label class="l">Tipo de COT</label><select class="inp" id="oTp"><option value="">Elegir</option><option value="ESTRUCTURA">Estructura</option><option value="REFUERZO">Refuerzo</option></select></div>
             <div><label class="l">Distrito</label><select class="inp" id="oD"><option value="">Elegir</option></select></div>
             <div class="spick"><label class="l">Sección <span id="oSCnt" class="sm"></span></label><input class="inp" id="oS" inputmode="numeric" autocomplete="off" placeholder="Elige tipo y distrito" disabled><div class="sdrop" id="oSDrop"></div></div>
             <div><label class="l">Teléfono</label><input class="inp" id="oT" inputmode="tel" placeholder="Opcional"></div>
@@ -913,7 +932,7 @@ const LINK_PANEL = location.href.split("#")[0].split("?")[0];
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const d2 = d => String(d).padStart(2,"0");
-let token = "", me = null, DATA = null, items = [], estado = "todos", shown = 100, dEstado = "rev";
+let PROG = "COT", token = "", me = null, DATA = null, items = [], estado = "todos", shown = 100, dEstado = "rev";
 const cacheArch = new Map();
 
 function toast(m){ const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2800); }
@@ -924,7 +943,7 @@ document.addEventListener("pointerdown", e => {
   b.appendChild(s); setTimeout(() => s.remove(), 650);
 });
 async function api(body){
-  const r = await fetch(API_URL, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({ ...body, token }) });
+  const r = await fetch(API_URL, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({ programa: PROG, ...body, token }) });
   const j = await r.json();
   if (j.error === "SESION"){ salir(); toast(j.msg); throw new Error("sesion"); }
   return j;
@@ -974,6 +993,9 @@ function iniciar(){
     $("disSub").textContent = "Aquí te llegan los gafetes de los COT del Distrito " + d2(me.distrito) + ". Revísalos, valida o rechaza, y descarga cada uno una sola vez para imprimirlo.";
   }
   const esAdmin = me.rol === "ADMIN";
+  $("progBar").classList.toggle("show", esAdmin);
+  let pg = "COT"; try { pg = esAdmin && localStorage.getItem("panelProg") === "SO" ? "SO" : "COT"; } catch(e){}
+  aplicarPrograma(pg, false);
   $("who").innerHTML = `${esc(me.nombre || me.usuario)} <span class="rol">${esAdmin ? "ADMIN" : "DISTRITAL"}</span> <span class="rol">${me.distrito === "TODOS" ? "Todos los distritos" : "Distrito " + d2(me.distrito)}</span>`;
   document.querySelectorAll(".tab.adm").forEach(t => t.style.display = esAdmin ? "" : "none");
   document.querySelectorAll(".tab.dis").forEach(t => t.style.display = esAdmin ? "none" : "");
@@ -1119,7 +1141,7 @@ function filtrar(){
 const TAGS = { p:'<span class="tag p">Sin gafete</span>', rev:'<span class="tag rev">Por revisar</span>', val:'<span class="tag val">Validado</span>', des:'<span class="tag des">Descargado</span>', rec:'<span class="tag rec">Rechazado</span>' };
 const tagDe = i => (TAGS[i.ek] || "") + (i.fuera ? ' <span class="tag o">Fuera de base</span>' : "") + (i.sol ? ' <span class="tag sol">Pide descarga</span>' : "");
 const TIPOTAG = { ESTRUCTURA:'<span class="tag te">Estructura</span>', REFUERZO:'<span class="tag tf">Refuerzo</span>' };
-const tipoTag = i => i.fuera ? "" : (TIPOTAG[i.tipo] || '<span class="tag tn">Sin tipo</span>');
+const tipoTag = i => i.fuera || PROG === "SO" ? "" : (TIPOTAG[i.tipo] || '<span class="tag tn">Sin tipo</span>');
 const iniciales = n => String(n || "?").trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0)).join("").toUpperCase();
 function fila(i, k){
   const nom = i.reg ? (i.reg.nombres + " " + i.reg.apellidos) : i.nombre;
@@ -1153,14 +1175,14 @@ async function detalle(curp){
   $("dName").textContent = nom; $("dSub").innerHTML = tagDe(i);
   $("dPh").innerHTML = R ? `<span class="spinner dark"></span>` : `<svg width="46" height="46" viewBox="0 0 24 24" fill="#cfc6c9"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>`;
   $("dKv").innerHTML = `<div><b>CURP</b><span class="mono">${esc(i.curp)}</span></div><div><b>Distrito</b>${d2(i.distrito)} · ${DISTRITOS[i.distrito] || ""}</div><div><b>Sección</b>${esc(i.seccion || "—")}</div>` +
-    (!i.fuera ? `<div><b>Tipo</b><span class="tsw" id="dTipo"><button type="button" data-t="ESTRUCTURA" class="${i.tipo === "ESTRUCTURA" ? "on" : ""}">Estructura</button><button type="button" data-t="REFUERZO" class="${i.tipo === "REFUERZO" ? "on" : ""}">Refuerzo</button></span></div>` : "") +
+    (!i.fuera && PROG !== "SO" ? `<div><b>Tipo</b><span class="tsw" id="dTipo"><button type="button" data-t="ESTRUCTURA" class="${i.tipo === "ESTRUCTURA" ? "on" : ""}">Estructura</button><button type="button" data-t="REFUERZO" class="${i.tipo === "REFUERZO" ? "on" : ""}">Refuerzo</button></span></div>` : "") +
     (i.nombre && !i.fuera ? `<div><b>En base</b>${esc(i.nombre)}</div>` : "") + (i.tel ? `<div><b>Tel.</b><a href="tel:${esc(i.tel)}">${esc(i.tel)}</a></div>` : "") +
     (R && R.solicitud ? `<div><b>Solicitud</b><span style="color:#7c3aed;font-weight:700">Su distrital pidió otra descarga</span></div>` : "");
   $("dGaf").style.display = "none"; $("dGaf").removeAttribute("src");
   const paso = (cls, t, sub) => `<div class="st ${cls}"><div class="pt">${cls === "done" ? "✓" : cls === "bad" ? "✕" : ""}</div><div><b>${t}</b><small>${sub}</small></div></div>`;
   $("dTl").innerHTML = !R ? `<div class="tl">${paso("now", "Todavía no hace su gafete", "Puedes mandarle un recordatorio")}</div>` : `<div class="tl">
     ${paso("done", "Envió su gafete", esc(R.fecha) + (R.veces > 1 ? ` · lo ha enviado ${R.veces} veces` : ""))}
-    ${R.estado === "RECHAZADO" ? paso("bad", "Rechazado", esc(R.motivo) + (R.reviso ? " · " + esc(R.reviso) : "")) : R.estado === "ENVIADO" ? paso("now", "Esperando revisión", "Su distrital todavía no lo revisa") : paso("done", "Validado", (esc(R.reviso) || "") + (R.fechaRev ? " · " + esc(R.fechaRev) : ""))}
+    ${R.estado === "RECHAZADO" ? paso("bad", "Rechazado", esc(R.motivo) + (R.reviso ? " · " + esc(R.reviso) : "")) : R.estado === "ENVIADO" ? paso("now", "Esperando revisión", PROG === "SO" ? "Falta que tú lo revises" : "Su distrital todavía no lo revisa") : paso("done", "Validado", (esc(R.reviso) || "") + (R.fechaRev ? " · " + esc(R.fechaRev) : ""))}
     ${R.estado === "RECHAZADO" ? paso("now", "Esperando corrección", "El COT ya ve el motivo al entrar") : paso(R.descargas > 0 ? "done" : "", "Descargado para imprimir", R.descargas > 0 ? `${R.descargas} ${R.descargas === 1 ? "vez" : "veces"} · ${esc(R.ultDescarga)}${R.permiso ? " · con permiso para otra" : ""}` : "Aún no")}
   </div>`;
   let b = "";
@@ -1619,9 +1641,10 @@ function revisarFilas(filas, tipo){
 async function importar(filas, modo, btn, tipo){
   filas = filas.filter(r => RE_CURP.test(r[0]));
   if (!filas.length){ toast("No hay filas con CURP válida"); return false; }
+  if (PROG === "SO") tipo = "SO";
   if (!tipo) tipo = await preguntarTipo(filas.length, modo);
   if (!tipo) return false;
-  const prob = revisarFilas(filas, tipo);
+  const prob = PROG === "SO" ? [] : revisarFilas(filas, tipo);
   if (prob.length){
     const seguir = await new Promise(res => {
       msg(`<div class="ctr k-rev"><div class="bigIco">⚠️</div><h3>${prob.length} ${prob.length === 1 ? "sección no cuadra" : "secciones no cuadran"}</h3>
@@ -1636,17 +1659,18 @@ async function importar(filas, modo, btn, tipo){
     const bloq = new Set(prob.filter(([, p]) => p.startsWith("🔒")).map(([r]) => r[0]));
     if (bloq.size){ filas = filas.filter(r => !bloq.has(r[0])); if (!filas.length){ toast("No quedó nadie para cargar"); closeMsg(); return false; } }
   }
-  if (modo === "reemplazar" && !confirm(`Se van a BORRAR todos los COT ${tipo.toLowerCase()} de la base y se cargarán ${filas.length} personas nuevas. Los COT del otro tipo y los gafetes ya hechos no se borran. ¿Continuar?`)) return false;
+  if (modo === "reemplazar" && PROG === "SO" && !confirm(`Se va a BORRAR la base de la Secretaría de Organización y se cargarán ${filas.length} personas. Los gafetes ya hechos no se borran. ¿Continuar?`)) return false;
+  if (modo === "reemplazar" && PROG !== "SO" && !confirm(`Se van a BORRAR todos los COT ${tipo.toLowerCase()} de la base y se cargarán ${filas.length} personas nuevas. Los COT del otro tipo y los gafetes ya hechos no se borran. ¿Continuar?`)) return false;
   closeMsg();
-  filas = filas.map(r => r.slice(0, 5).concat([tipo]));
+  filas = filas.map(r => r.slice(0, 5).concat([tipo === "SO" ? "" : tipo]));
   busy(btn, true, "Cargando...");
   try {
     let agregadas = 0, omitidas = 0;
     for (let i = 0; i < filas.length; i += 1500){
-      const r = await api({ action:"importarBase", modo: i === 0 ? modo : "agregar", tipo, filas: filas.slice(i, i + 1500) });
+      const r = await api({ action:"importarBase", modo: i === 0 ? modo : "agregar", tipo: tipo === "SO" ? "" : tipo, filas: filas.slice(i, i + 1500) });
       if (!r.ok) throw new Error(r.error); agregadas += r.agregadas; omitidas += r.omitidas;
     }
-    toast(`${agregadas} COT ${tipo.toLowerCase()} agregados${omitidas ? ` · ${omitidas} ya estaban` : ""}`); cargar(); busy(btn, false); return true;
+    toast(`${agregadas} ${tipo === "SO" ? "personas" : "COT " + tipo.toLowerCase()} agregados${omitidas ? ` · ${omitidas} ya estaban` : ""}`); cargar(); busy(btn, false); return true;
   } catch(e){ if (e.message !== "sesion") toast(e.message); }
   busy(btn, false); return false;
 }
@@ -1664,14 +1688,14 @@ function ocupacion(){
 }
 // ---- Selector de sección al agregar persona ----
 function pintarPicker(){
-  const d = Number($("oD").value), tp = $("oTp").value, q = $("oS").value.trim().toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, ""), occ = ocupacion();
-  const libres = SCAT.s.filter(r => r[0] === d && (tp === "ESTRUCTURA" ? r[4] > 0 : r[4] === 0) && !occ.has(r[1]));
+  const d = Number($("oD").value), tp = PROG === "SO" ? "*" : $("oTp").value, q = $("oS").value.trim().toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, ""), occ = ocupacion();
+  const libres = SCAT.s.filter(r => r[0] === d && (tp === "*" || (tp === "ESTRUCTURA" ? r[4] > 0 : r[4] === 0)) && (tp === "*" || !occ.has(r[1])));
   $("oSCnt").textContent = d ? `· ${libres.length} disponibles` : "";
   const list = libres.filter(r => !q || String(r[1]).startsWith(q) || r[3].toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, "").includes(q)).slice(0, 120);
-  $("oSDrop").innerHTML = `<div class="sh">${list.length ? `Secciones de ${tp === "ESTRUCTURA" ? "ESTRUCTURA" : "REFUERZO"} disponibles · Distrito ${d2(d)}` : "No hay secciones disponibles con esa búsqueda"}</div>` +
+  $("oSDrop").innerHTML = `<div class="sh">${list.length ? `${tp === "*" ? "Secciones" : "Secciones de " + (tp === "ESTRUCTURA" ? "ESTRUCTURA" : "REFUERZO") + " disponibles"} · Distrito ${d2(d)}` : "No hay secciones disponibles con esa búsqueda"}</div>` +
     list.map(r => `<div class="so" data-s="${r[1]}"><b>${r[1]}</b><span>${esc(MUNS[r[2]])} · ${esc(r[3].length > 90 ? r[3].slice(0, 90) + "…" : r[3])}</span></div>`).join("");
 }
-function prepPicker(){ const ok = !!$("oD").value && !!$("oTp").value; $("oS").disabled = !ok; $("oS").value = ""; $("oS").placeholder = ok ? "Toca para elegir" : "Elige tipo y distrito"; if (ok) pintarPicker(); else $("oSCnt").textContent = ""; }
+function prepPicker(){ const ok = !!$("oD").value && (PROG === "SO" || !!$("oTp").value); $("oS").disabled = !ok; $("oS").value = ""; $("oS").placeholder = ok ? "Toca para elegir" : "Elige tipo y distrito"; if (ok) pintarPicker(); else $("oSCnt").textContent = ""; }
 $("oD").addEventListener("change", prepPicker); $("oTp").addEventListener("change", prepPicker);
 $("oS").addEventListener("focus", () => { pintarPicker(); $("oSDrop").classList.add("show"); });
 $("oS").addEventListener("input", () => { pintarPicker(); $("oSDrop").classList.add("show"); });
@@ -1728,18 +1752,18 @@ $("sXls").onclick = () => {
 // --- Una persona
 $("oGo").onclick = async () => {
   const f = fila5([$("oC").value, $("oN").value, $("oD").value, $("oS").value, $("oT").value]);
-  if (!$("oTp").value){ toast("Elige si es COT de estructura o de refuerzo"); $("oTp").focus(); return; }
+  if (PROG !== "SO" && !$("oTp").value){ toast("Elige si es COT de estructura o de refuerzo"); $("oTp").focus(); return; }
   if (!RE_CURP.test(f[0])){ toast("Revisa la CURP: deben ser 18 caracteres válidos"); $("oC").focus(); return; }
   if (f[1].split(" ").length < 2){ toast("Escribe el nombre completo"); $("oN").focus(); return; }
   if (!f[2]){ toast("Elige el distrito"); $("oD").focus(); return; }
   if (f[3]){
-    const r = SBY.get(Number(f[3])), occ = ocupacion().get(Number(f[3]));
+    const r = SBY.get(Number(f[3])), occ = PROG === "SO" ? null : ocupacion().get(Number(f[3]));
     if (!r){ toast("Esa sección no existe en Baja California"); $("oS").focus(); return; }
-    if ((r[4] > 0) !== ($("oTp").value === "ESTRUCTURA")){ toast(`La sección ${f[3]} es de ${r[4] > 0 ? "ESTRUCTURA" : "REFUERZO"}, no de ${$("oTp").value}`); $("oS").focus(); return; }
+    if (PROG !== "SO" && (r[4] > 0) !== ($("oTp").value === "ESTRUCTURA")){ toast(`La sección ${f[3]} es de ${r[4] > 0 ? "ESTRUCTURA" : "REFUERZO"}, no de ${$("oTp").value}`); $("oS").focus(); return; }
     if (r[0] !== Number(f[2])){ toast(`La sección ${f[3]} es del Distrito ${d2(r[0])}, no del ${d2(f[2])}`); $("oS").focus(); return; }
     if (occ && occ.length){ toast(`La sección ${f[3]} ya la tiene ${occ[0].reg ? occ[0].reg.nombres + " " + occ[0].reg.apellidos : occ[0].nombre}`); $("oS").focus(); return; }
   }
-  if (await importar([f], "agregar", $("oGo"), $("oTp").value)){ ["oC","oN","oS","oT"].forEach(id => $(id).value = ""); $("oD").value = ""; $("oTp").value = ""; prepPicker(); }
+  if (await importar([f], "agregar", $("oGo"), PROG === "SO" ? "SO" : $("oTp").value)){ ["oC","oN","oS","oT"].forEach(id => $(id).value = ""); $("oD").value = ""; $("oTp").value = ""; prepPicker(); }
 };
 
 // --- Subir archivo (.xlsx sin librerías)
@@ -1835,10 +1859,35 @@ function cambiarClave(forzar){
 $("bPass").onclick = () => cambiarClave(false);
 
 // ================== LINK PARA COT ==================
-const LINK_COT = location.href.split("#")[0].split("?")[0].replace(/admin\.html$/i, "");
-const MSG_COT = `Hola, COT 👋\nHaz tu gafete aquí: ${LINK_COT}\n\nNecesitas tu CURP, tomarte una foto y tomarle foto a tu INE. Tu coordinación distrital lo imprime y te lo entrega.`;
-$("shUrl").value = LINK_COT;
-$("shWa").href = (matchMedia("(pointer:coarse)").matches ? "https://wa.me/?text=" : "https://web.whatsapp.com/send?text=") + encodeURIComponent(MSG_COT);
+const LINK_BASE = location.href.split("#")[0].split("?")[0].replace(/admin\.html$/i, "");
+let LINK_COT = LINK_BASE;
+const MSG_COT_DEF = () => `Hola, COT 👋\nHaz tu gafete aquí: ${LINK_COT}\n\nNecesitas tu CURP, tomarte una foto y tomarle foto a tu INE. Tu coordinación distrital lo imprime y te lo entrega.`;
+let MSG_COT = MSG_COT_DEF();
+function pintarLink(){
+  $("shUrl").value = LINK_COT;
+  $("shWa").href = (matchMedia("(pointer:coarse)").matches ? "https://wa.me/?text=" : "https://web.whatsapp.com/send?text=") + encodeURIComponent(MSG_COT);
+}
+pintarLink();
+// ---- Cambiar entre COT y Secretaría de Organización ----
+function aplicarPrograma(p, recargar){
+  PROG = p === "SO" ? "SO" : "COT"; try { localStorage.setItem("panelProg", PROG); } catch(e){}
+  const so = PROG === "SO";
+  document.body.classList.toggle("modo-so", so);
+  $("progSw").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.g === PROG));
+  $("navList").innerHTML = so ? "Integrantes<small>Secretaría de Org.</small>" : "COT<small>Gafetes y estados</small>";
+  $("hList").textContent = so ? "Secretaría de Organización" : "COT";
+  $("heroT2").textContent = so ? "Integrantes con gafete enviado" : "COT con gafete enviado";
+  $("kTotL").textContent = so ? "En la base" : "COT en la base";
+  $("lkTxt").textContent = so ? "Copiar link Secretaría de Org." : "Copiar link para COT";
+  document.querySelector(".share .shTxt b").textContent = so ? "Link para la Secretaría de Organización" : "Link para que los COT hagan su gafete";
+  LINK_COT = so ? LINK_BASE + "so.html" : LINK_BASE;
+  MSG_COT = so ? `Hola 👋\nHaz tu gafete de la Secretaría de Organización aquí: ${LINK_COT}\n\nNecesitas tu CURP, tomarte una foto y tomarle foto a tu INE. Al terminar me llega para imprimirlo y entregártelo.` : MSG_COT_DEF();
+  pintarLink();
+  document.querySelectorAll("[data-so]").forEach(el => el.textContent = so ? el.dataset.so : el.dataset.cot);
+  $("ft").value = ""; if (so && $("pSecc").classList.contains("on")) irA("pRes");
+  if (recargar){ DATA = null; items = []; cargar(); }
+}
+$("progSw").onclick = e => { const b = e.target.closest("button"); if (b && b.dataset.g !== PROG) aplicarPrograma(b.dataset.g, true); };
 async function copiarLink(){
   try { await navigator.clipboard.writeText(LINK_COT); } catch(e){ $("shUrl").select(); document.execCommand("copy"); }
   toast("Link copiado");
