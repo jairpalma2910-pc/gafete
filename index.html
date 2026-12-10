@@ -460,6 +460,7 @@
     .scene{max-width:300px}
     .tips{font-size:11.5px}
   }
+  .modo-so #cardSecc,.modo-so #st2{display:none!important}
 </style>
 </head>
 <body>
@@ -726,7 +727,7 @@ Object.values(BY_DF).forEach(l => l.sort((x,y) => x.s - y.s));
 // ================== PLANTILLA ==================
 const TW = 874, TH = 1296, S = 2;
 const PHOTO = { x:492, y:360, w:334, h:335 };
-const BOX_NAME = { x:110, y:719, w:673, h:143 };
+const BOX_NAME = PROGRAMA === "SO" ? { x:110, y:770, w:673, h:210 } : { x:110, y:719, w:673, h:143 };
 const BOX_DTTO = { x:110, y:893, w:673, h:72 };
 const BOX_SECC = { x:110, y:993, w:673, h:72 };
 
@@ -1506,21 +1507,25 @@ function render(){
   }
   ctx.restore();
   drawName(ctx);
-  drawField(ctx, BOX_DTTO, "DTTO", distrito ? String(distrito).padStart(2,"0") : "");
-  drawField(ctx, BOX_SECC, "SECCIÓN", seccion ? String(seccion) : "");
+  if (PROGRAMA !== "SO"){
+    drawField(ctx, BOX_DTTO, "DTTO", distrito ? String(distrito).padStart(2,"0") : "");
+    drawField(ctx, BOX_SECC, "SECCIÓN", seccion ? String(seccion) : "");
+  }
   ctx.setTransform(1,0,0,1,0,0);
 }
 
 // ================== ESTADO GENERAL ==================
 function update(){
-  const okN = validateName(), okS = validateSecc(), okF = !!photo, okI = !!ine;
+  const okN = validateName(), okS = PROGRAMA === "SO" ? true : validateSecc(), okF = !!photo, okI = !!ine;
   [["n1",okN],["n2",okS],["n3",okF],["n4",okI]].forEach(([id,ok]) => $(id).classList.toggle("ok", ok));
   [["st1",okN],["st2",okS],["st3",okF],["st4",okI]].forEach(([id,ok]) => $(id).classList.toggle("done", ok));
-  const next = !okN ? "Paso 1 de 4 · Tu nombre" : !okS ? "Paso 2 de 4 · Tu sección" : !okF ? "Paso 3 de 4 · Tu foto" : !okI ? "Paso 4 de 4 · Tu INE" : "¡Todo listo! Envía tu gafete 🎉";
+  const next = PROGRAMA === "SO"
+    ? (!okN ? "Paso 1 de 3 · Tu nombre" : !okF ? "Paso 2 de 3 · Tu foto" : !okI ? "Paso 3 de 3 · Tu INE" : "¡Todo listo! Envía tu gafete 🎉")
+    : (!okN ? "Paso 1 de 4 · Tu nombre" : !okS ? "Paso 2 de 4 · Tu sección" : !okF ? "Paso 3 de 4 · Tu foto" : !okI ? "Paso 4 de 4 · Tu INE" : "¡Todo listo! Envía tu gafete 🎉");
   $("stepLabel").textContent = next;
   const all = okN && okS && okF && okI;
   $("btnPdf").classList.toggle("off", !all);
-  const miss = []; if (!okN) miss.push("nombre completo"); if (!okS) miss.push("sección"); if (!okF) miss.push("foto"); if (!okI) miss.push("INE");
+  const miss = []; if (!okN) miss.push("nombre completo"); if (!okS && PROGRAMA !== "SO") miss.push("sección"); if (!okF) miss.push("foto"); if (!okI) miss.push("INE");
   $("miss").textContent = all ? "Revisa que todo esté bien y toca Enviar" : "Falta: " + miss.join(", ");
   $("dragtip").textContent = "";
   render(); save();
@@ -1630,7 +1635,7 @@ async function registrarYDescargar(){
     const vg = vis.getContext("2d"); vg.fillStyle = "#fff"; vg.fillRect(0, 0, vis.width, vis.height); vg.drawImage(f, 8, 8); vg.drawImage(bk, f.width + 16, 8);
     let ineJpg = "";
     if (ine){ ineJpg = jpgDe(escala(ine, Math.min(1100, ine.width)), 0.85); }
-    const payload = { action:"registrar", curp, ...fullName(), distrito, seccion,
+    const payload = { action:"registrar", curp, ...fullName(), distrito: PROGRAMA === "SO" ? "" : distrito, seccion: PROGRAMA === "SO" ? "" : seccion,
       gafete: jpgDe(canvas, 0.85), foto: jpgDe(ph, 0.85), ine: ineJpg, pdf: btoa(bin), vista: jpgDe(vis, 0.72), mini: jpgDe(escala(canvas, 240), 0.7) };
     regStep(1, "ok");
     if (!API_URL) throw new Error("El sistema no está conectado al servidor.");
@@ -1767,6 +1772,10 @@ if (API_URL){
     }).catch(() => { if (n < 2) setTimeout(() => intentar(n + 1), 1500); else { cargandoSecc(false); aplicarSugerencia(); } });
     intentar(0);
   }
+}
+if (PROGRAMA === "SO"){
+  document.body.classList.add("modo-so");
+  $("n3").textContent = "2"; $("n4").textContent = "3";
 }
 Promise.all([new Promise(r => { front.onload = r; front.src = FRONT_SRC; }), new Promise(r => { back.onload = r; back.src = BACK_SRC; })]).then(() => {
   update();

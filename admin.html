@@ -463,7 +463,8 @@
   .progSw button small{font-size:11px;color:var(--muted);font-weight:600}
   .progSw button.on{background:linear-gradient(135deg,var(--g2),var(--g3));box-shadow:0 6px 14px rgba(122,31,48,.28)}
   .progSw button.on b,.progSw button.on small{color:#fff}
-  .modo-so .solo-cot{display:none!important}
+  .modo-so .solo-cot,.modo-so .dcol{display:none!important}
+  .modo-so .frow{grid-template-columns:minmax(0,1.6fr) minmax(220px,1.4fr) auto}
   .modo-so .ringCard{background:linear-gradient(140deg,#5a3a07,#9a6400 55%,#c9971f)}
   @media(max-width:760px){.progSw{width:100%}.progSw button{padding:8px 10px}.progSw button b{font-size:12.5px}}
 
@@ -692,7 +693,7 @@
           <div class="fbox">
             <div class="fbar">
               <div class="search"><svg class="ico"><use href="#i-search"/></svg><input class="inp" id="fQ" placeholder="Busca a alguien por nombre, CURP o sección"></div>
-              <select class="inp" id="fDto"></select>
+              <select class="inp solo-cot" id="fDto"></select>
               <div class="fsel" id="fSel"><span id="fSelTxt">Todos los estados</span><button type="button" id="fClr" aria-label="Quitar filtro">✕</button></div>
             </div>
             <div id="fList"></div>
@@ -705,7 +706,7 @@
           <div id="sols"></div>
         </div>
 
-        <div class="card">
+        <div class="card solo-cot">
           <h3><svg class="ico"><use href="#i-map"/></svg>Avance por distrito</h3>
           <p class="desc">Toca un distrito para ver su lista.</p>
           <div class="dgrid" id="dists"></div>
@@ -726,7 +727,7 @@
         <div class="card">
           <div class="toolbar">
             <div class="search"><svg class="ico"><use href="#i-search"/></svg><input class="inp" id="q" placeholder="Buscar por nombre, CURP o sección"></div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><select class="inp" id="fd"></select><select class="inp solo-cot" id="ft"><option value="">Estructura y refuerzo</option><option value="ESTRUCTURA">Solo COT estructura</option><option value="REFUERZO">Solo COT refuerzo</option><option value="SIN">Sin tipo asignado</option></select></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><select class="inp solo-cot" id="fd"></select><select class="inp solo-cot" id="ft"><option value="">Estructura y refuerzo</option><option value="ESTRUCTURA">Solo COT estructura</option><option value="REFUERZO">Solo COT refuerzo</option><option value="SIN">Sin tipo asignado</option></select></div>
           </div>
           <div class="chips" id="chips">
             <button class="chip on" data-e="todos" type="button">Todos<span id="cT"></span></button>
@@ -745,7 +746,7 @@
             <button class="btn btn-sec" id="bXT" type="button"><svg class="ico" style="color:#17955a"><use href="#i-xls"/></svg>Excel: ya tienen</button>
             <button class="btn btn-main" id="bBulk" type="button"><svg class="ico"><use href="#i-down"/></svg>PDF de esta lista</button>
           </div>
-          <table><thead><tr><th>Persona</th><th class="hm">CURP</th><th>Distrito · Sección</th><th class="hm">Enviado</th><th>Estado</th></tr></thead><tbody id="tb"></tbody></table>
+          <table><thead><tr><th>Persona</th><th class="hm">CURP</th><th class="dcol">Distrito · Sección</th><th class="hm">Enviado</th><th>Estado</th></tr></thead><tbody id="tb"></tbody></table>
           <div class="more" id="more"></div>
         </div>
       </div>
@@ -856,8 +857,8 @@
           <div class="cols">
             <div class="colc"><b>CURP</b><span class="req">Obligatoria</span></div>
             <div class="colc"><b>NOMBRE COMPLETO</b><span class="req">Obligatoria</span></div>
-            <div class="colc"><b>DISTRITO</b><span class="req">Obligatoria · 1 al 9</span></div>
-            <div class="colc"><b>SECCIÓN</b><span>Opcional</span></div>
+            <div class="colc solo-cot"><b>DISTRITO</b><span class="req">Obligatoria · 1 al 9</span></div>
+            <div class="colc solo-cot"><b>SECCIÓN</b><span>Opcional</span></div>
             <div class="colc"><b>TELÉFONO</b><span>Opcional</span></div>
           </div>
           <div class="upl">
@@ -876,8 +877,8 @@
             <div><label class="l">CURP</label><input class="inp" id="oC" maxlength="18" placeholder="18 caracteres" style="text-transform:uppercase"></div>
             <div class="wide"><label class="l">Nombre completo</label><input class="inp" id="oN" placeholder="Nombre(s) y apellidos" style="text-transform:uppercase"></div>
             <div class="solo-cot"><label class="l">Tipo de COT</label><select class="inp" id="oTp"><option value="">Elegir</option><option value="ESTRUCTURA">Estructura</option><option value="REFUERZO">Refuerzo</option></select></div>
-            <div><label class="l">Distrito</label><select class="inp" id="oD"><option value="">Elegir</option></select></div>
-            <div class="spick"><label class="l">Sección <span id="oSCnt" class="sm"></span></label><input class="inp" id="oS" inputmode="numeric" autocomplete="off" placeholder="Elige tipo y distrito" disabled><div class="sdrop" id="oSDrop"></div></div>
+            <div class="solo-cot"><label class="l">Distrito</label><select class="inp" id="oD"><option value="">Elegir</option></select></div>
+            <div class="spick solo-cot"><label class="l">Sección <span id="oSCnt" class="sm"></span></label><input class="inp" id="oS" inputmode="numeric" autocomplete="off" placeholder="Elige tipo y distrito" disabled><div class="sdrop" id="oSDrop"></div></div>
             <div><label class="l">Teléfono</label><input class="inp" id="oT" inputmode="tel" placeholder="Opcional"></div>
           </div>
           <button class="btn btn-main" id="oGo" type="button" style="margin-top:14px"><svg class="ico"><use href="#i-plus"/></svg>Agregar persona</button>
@@ -1116,7 +1117,7 @@ function pintarFlujo(){
     .sort((a, b) => a.distrito - b.distrito || String(a.nombre).localeCompare(String(b.nombre)));
   const max = 25;
   $("fList").innerHTML = list.slice(0, max).map((i, k) => { const nom = i.reg ? i.reg.nombres + " " + i.reg.apellidos : i.nombre;
-      return `<div class="frow k-${i.ek}" data-c="${esc(i.curp)}" style="--i:${k}"><div class="person"><div class="pav">${esc(iniciales(nom))}</div><div style="min-width:0"><div class="nm">${esc(nom)}</div><div class="sm">${i.reg ? "Enviado " + esc(haceCuanto(i.reg.fecha)) : "No ha hecho su gafete"}</div></div></div><span class="loc">Dtto ${d2(i.distrito)} · ${esc(i.seccion || "—")}</span>${tracker(i)}<div>${TAGS[i.ek]}</div></div>`; }).join("")
+      return `<div class="frow k-${i.ek}" data-c="${esc(i.curp)}" style="--i:${k}"><div class="person"><div class="pav">${esc(iniciales(nom))}</div><div style="min-width:0"><div class="nm">${esc(nom)}</div><div class="sm">${i.reg ? "Enviado " + esc(haceCuanto(i.reg.fecha)) : "No ha hecho su gafete"}</div></div></div><span class="loc dcol">Dtto ${d2(i.distrito)} · ${esc(i.seccion || "—")}</span>${tracker(i)}<div>${TAGS[i.ek]}</div></div>`; }).join("")
     || `<div class="empty"><span class="big">🔍</span>No hay COT con ese filtro.</div>`;
   $("fList").innerHTML += list.length > max ? `<div class="fmore"><span class="note">Mostrando ${max} de ${list.length.toLocaleString("es-MX")}.</span><button class="btn btn-sec" id="fAll" type="button">Ver todos en la lista</button></div>` : "";
   $("fList").querySelectorAll(".frow").forEach(r => r.onclick = () => detalle(r.dataset.c));
@@ -1146,7 +1147,7 @@ const iniciales = n => String(n || "?").trim().split(/\s+/).slice(0, 2).map(w =>
 function fila(i, k){
   const nom = i.reg ? (i.reg.nombres + " " + i.reg.apellidos) : i.nombre;
   const sub = i.reg && i.nombre && !i.fuera && i.nombre.toUpperCase() !== nom.toUpperCase() ? `En base: ${esc(i.nombre)}` : `<span class="mono">${esc(i.curp)}</span>`;
-  return `<tr class="k-${i.ek}" data-c="${esc(i.curp)}" style="--i:${Math.min(k || 0, 30)}"><td><div class="person"><div class="pav">${esc(iniciales(nom))}</div><div><div class="nm">${esc(nom)} ${tipoTag(i)}</div><div class="sm">${sub}</div></div></div></td><td class="hm mono">${esc(i.curp)}</td><td><span class="loc">Dtto ${d2(i.distrito)} · ${esc(i.seccion || "—")}</span></td><td class="hm sm">${i.reg ? esc(i.reg.fecha) : "—"}</td><td class="st">${tagDe(i)}</td></tr>`;
+  return `<tr class="k-${i.ek}" data-c="${esc(i.curp)}" style="--i:${Math.min(k || 0, 30)}"><td><div class="person"><div class="pav">${esc(iniciales(nom))}</div><div><div class="nm">${esc(nom)} ${tipoTag(i)}</div><div class="sm">${sub}</div></div></div></td><td class="hm mono">${esc(i.curp)}</td><td class="dcol"><span class="loc">Dtto ${d2(i.distrito)} · ${esc(i.seccion || "—")}</span></td><td class="hm sm">${i.reg ? esc(i.reg.fecha) : "—"}</td><td class="st">${tagDe(i)}</td></tr>`;
 }
 function pintarLista(){
   const base = filtrar();
@@ -1174,7 +1175,7 @@ async function detalle(curp){
   const nom = i.reg ? i.reg.nombres + " " + i.reg.apellidos : i.nombre, R = i.reg;
   $("dName").textContent = nom; $("dSub").innerHTML = tagDe(i);
   $("dPh").innerHTML = R ? `<span class="spinner dark"></span>` : `<svg width="46" height="46" viewBox="0 0 24 24" fill="#cfc6c9"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>`;
-  $("dKv").innerHTML = `<div><b>CURP</b><span class="mono">${esc(i.curp)}</span></div><div><b>Distrito</b>${d2(i.distrito)} · ${DISTRITOS[i.distrito] || ""}</div><div><b>Sección</b>${esc(i.seccion || "—")}</div>` +
+  $("dKv").innerHTML = `<div><b>CURP</b><span class="mono">${esc(i.curp)}</span></div>${PROG === "SO" ? "" : `<div><b>Distrito</b>${d2(i.distrito)} · ${DISTRITOS[i.distrito] || ""}</div><div><b>Sección</b>${esc(i.seccion || "—")}</div>`}` +
     (!i.fuera && PROG !== "SO" ? `<div><b>Tipo</b><span class="tsw" id="dTipo"><button type="button" data-t="ESTRUCTURA" class="${i.tipo === "ESTRUCTURA" ? "on" : ""}">Estructura</button><button type="button" data-t="REFUERZO" class="${i.tipo === "REFUERZO" ? "on" : ""}">Refuerzo</button></span></div>` : "") +
     (i.nombre && !i.fuera ? `<div><b>En base</b>${esc(i.nombre)}</div>` : "") + (i.tel ? `<div><b>Tel.</b><a href="tel:${esc(i.tel)}">${esc(i.tel)}</a></div>` : "") +
     (R && R.solicitud ? `<div><b>Solicitud</b><span style="color:#7c3aed;font-weight:700">Su distrital pidió otra descarga</span></div>` : "");
@@ -1530,9 +1531,14 @@ function exportar(tipo){
   if (!list.length){ toast(tipo === "falta" ? "No hay pendientes en ese filtro" : "Nadie tiene gafete en ese filtro"); return; }
   const est = { rev:"POR REVISAR", val:"VALIDADO", des:"DESCARGADO", rec:"RECHAZADO" };
   const dTxt = (d ? `Distrito ${d2(d)}` : "Todos los distritos") + (ft === "ESTRUCTURA" ? " · Estructura" : ft === "REFUERZO" ? " · Refuerzo" : ""), hoy = new Date().toLocaleDateString("es-MX");
-  const blob = tipo === "falta"
+  const SO_ = PROG === "SO";
+  const blob = SO_ ? (tipo === "falta"
+      ? xlsx(`Secretaría de Organización · les falta su gafete · ${hoy}`, ["NOMBRE","CURP","TELEFONO"], list.map(i => [i.nombre, i.curp, i.tel]))
+      : xlsx(`Secretaría de Organización · ya tienen gafete · ${hoy}`, ["NOMBRE","CURP","TELEFONO","ESTADO","FECHA ENVIO"], list.map(i => [i.reg.nombres + " " + i.reg.apellidos, i.curp, i.tel, est[i.ek] || "", i.reg.fecha])))
+    : tipo === "falta"
     ? xlsx(`COT que les falta hacer su gafete · ${dTxt} · ${hoy}`, ["DISTRITO","SECCION","TIPO","NOMBRE","CURP","TELEFONO"], list.map(i => [d2(i.distrito), i.seccion, i.tipo || "SIN TIPO", i.nombre, i.curp, i.tel]))
     : xlsx(`COT que ya tienen gafete · ${dTxt} · ${hoy}`, ["DISTRITO","SECCION","TIPO","NOMBRE","CURP","TELEFONO","ESTADO","FECHA ENVIO"], list.map(i => [d2(i.distrito), i.seccion, i.tipo || "SIN TIPO", i.reg.nombres + " " + i.reg.apellidos, i.curp, i.tel, est[i.ek] || "", i.reg.fecha]));
+  if (SO_){ bajar(blob, `SecretariaOrganizacion_${tipo === "falta" ? "les_falta" : "ya_tienen"}.xlsx`); toast(`Excel descargado (${list.length})`); return; }
   bajar(blob, `COT_${tipo === "falta" ? "les_falta" : "ya_tienen"}${ft && ft !== "SIN" ? "_" + ft.toLowerCase() : ""}_${d ? "Dtto" + d2(d) : "todos"}.xlsx`);
   toast(`Excel descargado (${list.length})`);
 }
@@ -1755,7 +1761,7 @@ $("oGo").onclick = async () => {
   if (PROG !== "SO" && !$("oTp").value){ toast("Elige si es COT de estructura o de refuerzo"); $("oTp").focus(); return; }
   if (!RE_CURP.test(f[0])){ toast("Revisa la CURP: deben ser 18 caracteres válidos"); $("oC").focus(); return; }
   if (f[1].split(" ").length < 2){ toast("Escribe el nombre completo"); $("oN").focus(); return; }
-  if (!f[2]){ toast("Elige el distrito"); $("oD").focus(); return; }
+  if (PROG !== "SO" && !f[2]){ toast("Elige el distrito"); $("oD").focus(); return; }
   if (f[3]){
     const r = SBY.get(Number(f[3])), occ = PROG === "SO" ? null : ocupacion().get(Number(f[3]));
     if (!r){ toast("Esa sección no existe en Baja California"); $("oS").focus(); return; }
@@ -1827,7 +1833,7 @@ async function abrirArchivo(file){
   try {
     const filas = /\.csv$/i.test(file.name) ? mapear(leerCsv(await file.text())) : mapear(await leerXlsx(await file.arrayBuffer()));
     if (!filas.length) throw new Error("No encontré datos en el archivo");
-    const ok = filas.filter(r => RE_CURP.test(r[0])), bad = filas.length - ok.length, sinD = ok.filter(r => !r[2]).length;
+    const ok = filas.filter(r => RE_CURP.test(r[0])), bad = filas.length - ok.length, sinD = PROG === "SO" ? 0 : ok.filter(r => !r[2]).length;
     msg(`<h3>Revisar archivo</h3><p class="note" style="margin:2px 0 8px">${esc(file.name)}</p>
       <div class="stat"><div><b>${ok.length}</b>listas para cargar</div>${bad ? `<div><b style="color:#a3182e">${bad}</b>con CURP inválida (se ignoran)</div>` : ""}${sinD ? `<div><b style="color:#b7791f">${sinD}</b>sin distrito</div>` : ""}</div>
       <div style="overflow:auto;max-height:260px"><table class="pv"><thead><tr><th>CURP</th><th>Nombre</th><th>Dtto</th><th>Secc.</th><th>Tel.</th></tr></thead><tbody>
