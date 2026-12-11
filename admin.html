@@ -1217,6 +1217,7 @@ async function detalle(curp){
     b += `<div class="sec">Zona de cuidado</div><div class="mb"><button class="btn btn-danger full" id="dDel" type="button">Borrar su gafete (para que lo haga de nuevo)</button>`;
   } else { b += `<div class="mb">`; if (i.tel) b += `<a class="btn btn-main full waBtn" href="https://wa.me/52${esc(String(i.tel).replace(/\D/g,"").slice(-10))}?text=${encodeURIComponent("Hola, te recuerdo hacer tu gafete de COT en: " + LINK_COT)}" target="_blank" rel="noopener">Enviar recordatorio por WhatsApp</a>`;
   }
+  if (!i.fuera) b += `<button class="btn btn-sec full" id="dMover" type="button">${PROG === "SO" ? "↔ Pasar a COT" : "↔ Pasar a Secretaría de Organización"}</button>`;
   if (!i.fuera) b += `<button class="btn btn-danger full" id="dBase" type="button">Eliminar de la base</button>`;
   b += `</div>`; if (!R) b = b.replace('<div class="mb">', '<div class="sec">Acciones</div><div class="mb">');
   $("dBtns").innerHTML = b; $("ovDet").classList.add("show");
@@ -1226,6 +1227,15 @@ async function detalle(curp){
     if (sec && ((t.dataset.t === "ESTRUCTURA") !== (sec[4] > 0)) && !confirm(`Ojo: la sección ${i.seccion} es de ${sec[4] > 0 ? "ESTRUCTURA" : "REFUERZO"}. ¿Cambiarlo a ${t.dataset.t} de todos modos?`)) return;
     try { const r = await api({ action:"tipoBase", curp, tipo:t.dataset.t }); if (!r.ok) throw new Error(r.error); i.tipo = t.dataset.t; $("dTipo").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === t)); toast("Ahora es COT " + t.dataset.t.toLowerCase()); cargar(); }
     catch(err){ if (err.message !== "sesion") toast(err.message); }
+  };
+  if ($("dMover")) $("dMover").onclick = async () => {
+    const dest = PROG === "SO" ? "COT" : "SO", nomDest = dest === "SO" ? "Secretaría de Organización" : "COT";
+    if (R){ toast(`Ya hizo su gafete aquí. Borra su gafete primero y luego pásala a ${nomDest}.`); return; }
+    if (!confirm(`¿Pasar a ${nom} a ${nomDest}?\n\nSe quita de esta lista y entrará con su CURP por el link de ${nomDest}${dest === "SO" ? " (gafete solo con su nombre)" : ""}.`)) return;
+    busy($("dMover"), true, "Moviendo...");
+    try { const r = await api({ action:"moverBase", curp, destino:dest }); if (!r.ok) throw new Error(r.error); toast(`Listo: ahora está en ${nomDest}`); $("ovDet").classList.remove("show"); cargar(); }
+    catch(e){ if (e.message !== "sesion") toast(e.message); }
+    busy($("dMover"), false);
   };
   if ($("dBase")) $("dBase").onclick = async () => {
     const txt = R
