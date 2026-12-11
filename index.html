@@ -342,6 +342,9 @@
   .exitBtn:hover{background:rgba(255,255,255,.26)} .exitBtn:active{transform:scale(.95)}
   header h1{padding-right:90px}
   .exitModal{text-align:center}
+  .rechModal{position:relative} .rechModal .rechX{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:#f3eef0;color:#5b4a4f;font-size:16px;cursor:pointer}
+  .rechModal .rechMot{background:#fdf0f1;border:1px solid #f3cfd4;color:#9b1c2e;border-radius:12px;padding:12px 14px;font-size:15px;font-weight:600;line-height:1.45;margin:0 0 12px;text-align:left;white-space:pre-wrap}
+  .rechModal .rechQuien{margin-bottom:10px!important}
   .exitModal .exitIco{font-size:46px;margin-bottom:6px}
   .exitModal h3{color:#1f1416!important;font-size:20px;margin:0 0 8px}
   .exitModal p{color:var(--muted);font-size:14.5px;line-height:1.5;margin:0 0 18px}
@@ -669,6 +672,15 @@
   <div class="blkCurp">CURP: <b id="blkCurp"></b></div>
   <div class="blkNote">Si necesitas corregir algún dato, comunícate con tu coordinación distrital.</div>
   <div class="regBtns"><button class="btn btn-sec" type="button" id="blkOther">Salir</button></div>
+</div></div>
+<div class="overlay center" id="ovRech"><div class="modal exitModal rechModal">
+  <button type="button" class="rechX" id="rechX" aria-label="Cerrar">✕</button>
+  <div class="exitIco">✍️</div>
+  <h3>Tienes que corregir tu gafete</h3>
+  <p class="rechQuien" id="rechQuien">Tu coordinación distrital revisó tu gafete y te pidió esto:</p>
+  <div class="rechMot" id="rechMot"></div>
+  <p>Corrige lo que te indican y vuelve a enviarlo.</p>
+  <div class="mbtns"><button class="btn btn-main" type="button" id="rechGo">Corregirlo</button></div>
 </div></div>
 <div class="overlay center" id="ovExit"><div class="modal exitModal">
   <div class="exitIco">👋</div>
@@ -1762,8 +1774,17 @@ function bloquear(){
   const tick = () => { $("blkOther").textContent = `Salir (${n})`; if (n-- <= 0){ clearInterval(salidaT); salir(); } };
   tick(); salidaT = setInterval(tick, 1000);
 }
+function abrirRechazo(motivo){
+  $("rechQuien").textContent = (PROGRAMA === "SO" ? "La Secretaría de Organización" : "Tu coordinación distrital") + " revisó tu gafete y te pidió esto:";
+  $("rechMot").textContent = motivo; $("ovRech").classList.add("show"); vib([30,40,30]);
+}
+function cerrarRechazo(){ $("ovRech").classList.remove("show"); }
+$("rechX").onclick = cerrarRechazo;
+$("ovRech").onclick = e => { if (e.target.id === "ovRech") cerrarRechazo(); };
+$("rechGo").onclick = () => { cerrarRechazo(); const r = $("rechazo"); if (r && r.style.display !== "none") r.scrollIntoView({ behavior:"smooth", block:"center" }); };
 function mostrarRechazo(motivo){
   if (!motivo){ $("rechazo").style.display = "none"; return; }
+  setTimeout(() => abrirRechazo(motivo), 450);
   $("rechazoTxt").textContent = motivo; $("rechazo").style.display = "";
   $("pdfTxt").textContent = "Volver a enviar mi gafete";
 }
