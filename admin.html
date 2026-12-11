@@ -1231,7 +1231,8 @@ async function detalle(curp){
   if ($("dMover")) $("dMover").onclick = async () => {
     const dest = PROG === "SO" ? "COT" : "SO", nomDest = dest === "SO" ? "Secretaría de Organización" : "COT";
     if (R){ toast(`Ya hizo su gafete aquí. Borra su gafete primero y luego pásala a ${nomDest}.`); return; }
-    if (!confirm(`¿Pasar a ${nom} a ${nomDest}?\n\nSe quita de esta lista y entrará con su CURP por el link de ${nomDest}${dest === "SO" ? " (gafete solo con su nombre)" : ""}.`)) return;
+    if (dest === "COT"){ moverACot(curp, nom); return; }
+    if (!confirm(`¿Pasar a ${nom} a ${nomDest}?\n\nSe quita de esta lista y entrará con su CURP por el link de ${nomDest} (gafete solo con su nombre, sin distrito ni sección).`)) return;
     busy($("dMover"), true, "Moviendo...");
     try { const r = await api({ action:"moverBase", curp, destino:dest }); if (!r.ok) throw new Error(r.error); toast(`Listo: ahora está en ${nomDest}`); $("ovDet").classList.remove("show"); cargar(); }
     catch(e){ if (e.message !== "sesion") toast(e.message); }
@@ -1277,6 +1278,50 @@ async function revisar(i, decision, motivo){
   if (!r.ok){ toast(r.error); return false; }
   toast(decision === "VALIDAR" ? "✅ Gafete validado" : "Gafete rechazado; el COT verá el motivo al entrar");
   $("ovDet").classList.remove("show"); $("ovGaf").classList.remove("show"); closeMsg(); cargar(); return true;
+}
+// ---- Pasar de Secretaría de Organización a COT: pide tipo, distrito y sección libre ----
+async function moverACot(curp, nom){
+  msg(`<h3 style="text-align:center">Pasar a COT</h3><p class="note" style="margin:2px 0 10px">${esc(nom)} entrará por el link de COT. Elige su tipo, distrito y una sección libre.</p>
+    <label class="l">Tipo de COT</label><select class="inp" id="mTp"><option value="">Elegir</option><option value="ESTRUCTURA">Estructura</option><option value="REFUERZO">Refuerzo</option></select>
+    <label class="l" style="margin-top:10px">Distrito</label><select class="inp" id="mD"><option value="">Elegir</option>${Object.keys(DISTRITOS).map(d => `<option value="${d}">Distrito ${d2(d)} · ${DISTRITOS[d]}</option>`).join("")}</select>
+    <label class="l" style="margin-top:10px">Sección <span id="mCnt" class="sm"></span></label><input class="inp" id="mQ" inputmode="numeric" autocomplete="off" placeholder="Cargando secciones de COT..." disabled>
+    <div id="mList" style="max-height:220px;overflow:auto;margin-top:6px;border:1px solid #e6e1e3;border-radius:12px;display:none"></div>
+    <div class="mb" style="margin-top:14px"><button class="btn btn-sec" type="button" onclick="closeMsg()">Cancelar</button><button class="btn btn-main" id="mGo" type="button" disabled>Pasar a COT</button></div>`);
+  const occ = new Set(); let elegida = null;
+  try {
+    const r = await api({ action:"datos", programa:"COT" }); if (!r.ok) throw new Error(r.error);
+    const reg = new Map(r.registros.map(x => [x.curp, x]));
+    r.base.forEach(b => { const x = reg.get(b.curp), s = parseInt((x && x.seccion) || b.seccion, 10); if (s) occ.add(s); });
+    r.registros.forEach(x => { const s = parseInt(x.seccion, 10); if (s) occ.add(s); });
+  } catch(e){ if (e.message !== "sesion") toast("No se pudieron cargar las secciones de COT: " + e.message); closeMsg(); return; }
+  const norm = t => String(t).toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const pintar = () => {
+    const tp = $("mTp").value, d = Number($("mD").value), q = norm($("mQ").value.trim()), ok = !!tp && !!d;
+    $("mQ").disabled = !ok; $("mQ").placeholder = ok ? "Busca por número o colonia" : "Elige tipo y distrito";
+    $("mGo").disabled = !elegida;
+    if (!ok){ $("mList").style.display = "none"; $("mCnt").textContent = ""; return; }
+    const libres = SCAT.s.filter(r => r[0] === d && (tp === "ESTRUCTURA" ? r[4] > 0 : r[4] === 0) && !occ.has(r[1]));
+    $("mCnt").textContent = `· ${libres.length} disponibles`;
+    const list = libres.filter(r => !q || String(r[1]).startsWith(q) || norm(r[3]).includes(q)).slice(0, 150);
+    $("mList").style.display = "";
+    $("mList").innerHTML = list.length ? list.map(r => `<div class="mso" data-s="${r[1]}" style="padding:9px 12px;cursor:pointer;border-bottom:1px solid #f1eef0${elegida === r[1] ? ";background:#f6e9ec" : ""}"><b>${r[1]}</b> <span class="sm">${esc(MUNS[r[2]])} · ${esc(r[3].length > 70 ? r[3].slice(0, 70) + "…" : r[3])}</span></div>`).join("")
+      : `<div class="sm" style="padding:12px">No hay secciones ${tp === "ESTRUCTURA" ? "de estructura" : "de refuerzo"} libres con esa búsqueda.</div>`;
+  };
+  const reset = () => { elegida = null; $("mQ").value = ""; pintar(); };
+  $("mTp").onchange = reset; $("mD").onchange = reset; $("mQ").oninput = () => { elegida = null; pintar(); };
+  $("mList").onclick = e => { const o = e.target.closest(".mso"); if (!o) return; elegida = Number(o.dataset.s); $("mQ").value = o.dataset.s; pintar(); };
+  pintar();
+  $("mGo").onclick = async () => {
+    if (!elegida) return;
+    const tp = $("mTp").value, d = $("mD").value;
+    busy($("mGo"), true, "Moviendo...");
+    try {
+      const r = await api({ action:"moverBase", curp, destino:"COT", tipo:tp, distrito:d, seccion:elegida });
+      if (!r.ok) throw new Error(r.error);
+      closeMsg(); $("ovDet").classList.remove("show");
+      toast(`Listo: ${nom} ahora es COT ${tp.toLowerCase()} · Distrito ${d2(d)} · Sección ${elegida}`); cargar();
+    } catch(e){ if (e.message !== "sesion") toast(e.message); busy($("mGo"), false); }
+  };
 }
 function pedirRechazo(i){
   const nom = i.reg.nombres + " " + i.reg.apellidos;
