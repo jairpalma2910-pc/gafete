@@ -234,6 +234,7 @@
   .auth .amsg.show{display:block;animation:fadeUp .25s}
   .auth .amsg.err{background:#fdf0f1;color:#9b1c2e;border:1px solid #f3cfd4}
   .auth .amsg.info{background:#f1f6fd;color:#1d4f86;border:1px solid #d3e2f5}
+  .auth .amsg.hecho{background:#eef8f1;color:#17603a;border:1px solid #c9e8d4} .auth .amsg.hecho b.t{display:block;font-size:15px;margin-bottom:3px}
   .auth .help2{font-size:12.5px;color:#8a7d80;text-align:center;margin:18px 0 0;line-height:1.5}
   .auth .help2 a{color:#7a1f30;font-weight:600;text-decoration:none}
   .auth-foot{margin-top:46px;padding-top:18px;border-top:1px solid #f0eaec;font-size:11.5px;color:#a3979a;text-align:center;letter-spacing:.2px}
@@ -1715,19 +1716,36 @@ $("curpGo").onclick = async () => {
     if (!r.ok) gmsg(r.error || "No se pudo verificar.", "err");
     else if (!r.permitido){ shake($("curpInp")); gmsg("Tu CURP no aparece en la lista de COT. Revisa que esté bien escrita o comunícate con tu enlace de distrito.", "err"); }
     else {
-      if (r.registrado){ curp = v; estadoSrv = r.estado; distritoSrv = r.distrito; showCurp(); b.disabled = false; $("curpGoTxt").textContent = "Continuar"; const sp0 = b.querySelector(".spinner"); if (sp0) sp0.outerHTML = '<span class="ico">→</span>'; bloquear(); return; }
+      if (r.registrado){
+        const t = textoEstado(r.estado, r.distrito);
+        $("curpInp").value = ""; $("curpInp").classList.remove("okc"); $("curpCnt").textContent = "0/18"; $("curpHint").textContent = "Viene en tu credencial del INE"; $("curpHint").className = "";
+        gmsg(`<b class="t">✅ ${t[1]}</b>${t[2]}<br><small>Ya no necesitas volver a entrar. Si hay que corregir algo, comunícate con ${t[3]}.</small>`, "hecho"); vib(20);
+      } else {
       curp = v; save(); showCurp();
       asignada = r.asignada || null; ocupadas = new Set(r.ocupadas || []);
       seccion = null; $("seccion").value = ""; aplicarSugerencia();
       mostrarRechazo(r.rechazo);
       entrar();
+      }
     }
   } catch(e){ gmsg("No hay conexión. Revisa tu internet e intenta de nuevo.", "err"); }
   b.disabled = false; $("curpGoTxt").textContent = "Continuar"; const sp = b.querySelector(".spinner"); if (sp) sp.outerHTML = '<span class="ico">→</span>';
 };
 var yaRegistrado = false, estadoSrv = null, distritoSrv = null;
+function textoEstado(est, d){
+  est = est || "ENVIADO"; const dd = d ? String(d).padStart(2, "0") : "";
+  const coord = PROGRAMA === "SO" ? "la Secretaría de Organización" : dd ? "tu Coordinación Distrital " + dd : "tu Coordinación Distrital";
+  const t = {
+    ENVIADO:    ["Registro completo", "Ya hiciste tu gafete", `Tu gafete ya lo tiene ${coord}, que lo revisará, lo imprimirá y te lo entregará. Espera su aviso.`],
+    VALIDADO:   ["Gafete aprobado", "Tu gafete ya fue aprobado", `${coord.charAt(0).toUpperCase() + coord.slice(1)} ya revisó tu gafete. Lo imprimirá y te lo entregará muy pronto.`],
+    DESCARGADO: ["En impresión", "Tu gafete ya se está imprimiendo", `${coord.charAt(0).toUpperCase() + coord.slice(1)} ya tiene tu gafete para imprimirlo y te lo entregará muy pronto.`]
+  }[est] || ["Registro completo", "Ya hiciste tu gafete", `Tu gafete ya lo tiene ${coord}.`];
+  t.push(coord); return t;
+}
+let salidaT = null;
 function bloquear(){
-  yaRegistrado = true; save();
+  yaRegistrado = true;
+  try { localStorage.removeItem(PROGRAMA === "SO" ? "gafeteSO" : "gafeteCOT"); } catch(e){}
   const est = estadoSrv || "ENVIADO", d = distritoSrv || distrito, dd = d ? String(d).padStart(2, "0") : "";
   const coord = PROGRAMA === "SO" ? "la Secretaría de Organización" : dd ? "tu Coordinación Distrital " + dd : "tu Coordinación Distrital";
   const txt = {
@@ -1739,6 +1757,10 @@ function bloquear(){
   $("blkCurp").textContent = curp;
   $("gate").classList.add("hide"); $("rechazo").style.display = "none";
   $("blk").classList.add("show"); window.scrollTo(0, 0);
+  // Se sale solo: regresa al inicio y ya no puede seguir
+  let n = 15; clearInterval(salidaT);
+  const tick = () => { $("blkOther").textContent = `Salir (${n})`; if (n-- <= 0){ clearInterval(salidaT); salir(); } };
+  tick(); salidaT = setInterval(tick, 1000);
 }
 function mostrarRechazo(motivo){
   if (!motivo){ $("rechazo").style.display = "none"; return; }
@@ -1763,8 +1785,10 @@ $("ovExit").onclick = e => { if (e.target.id === "ovExit") $("ovExit").classList
 
 (function restore(){
   try {
+    // Siempre se pide la CURP al abrir: no se recuerda a nadie en el teléfono
+    if (API_URL){ localStorage.removeItem(PROGRAMA === "SO" ? "gafeteSO" : "gafeteCOT"); return; }
     const d = JSON.parse(localStorage.getItem(PROGRAMA === "SO" ? "gafeteSO" : "gafeteCOT") || "null"); if (!d) return;
-    curp = d.curp || ""; if (d.r && API_URL) setTimeout(bloquear, 0);
+    curp = d.curp || "";
     $("nombre").value = d.n || ""; $("paterno").value = d.p || ""; $("materno").value = d.m || "";
     $("unApellido").checked = !!d.u; $("materno").disabled = !!d.u;
     // Con servidor, la sección siempre la decide el servidor (no lo que quedó guardado en el teléfono)
