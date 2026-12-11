@@ -423,7 +423,7 @@
   .who2 a{font-weight:800;color:var(--ink);text-decoration:none;cursor:pointer}
   .who2 a:hover{color:var(--g2);text-decoration:underline}
   .tag.disp{--c:var(--c-val);--bgc:var(--c-valbg)} .tag.ocup{--c:var(--g2);--bgc:#f6e9ec}
-  @media(max-width:760px){#pSecc .kpis{grid-template-columns:1fr 1fr!important}}
+  @media(max-width:760px){#pSecc .kpis{grid-template-columns:1fr 1fr!important}#pSecc .toolbar>div:last-child{grid-template-columns:1fr!important}}
 
   .tag.te{--c:#fff;--bgc:linear-gradient(135deg,var(--g2),var(--g3))} .tag.tf{--c:#fff;--bgc:linear-gradient(135deg,#b7791f,#d4a72c)} .tag.tn{--c:#7d6f73;--bgc:#f1edee}
   .tag.te,.tag.tf{background:var(--bgc)} .tag.te::before,.tag.tf::before,.tag.tn::before{display:none}
@@ -811,7 +811,7 @@
         <div class="card">
           <div class="toolbar">
             <div class="search"><svg class="ico"><use href="#i-search"/></svg><input class="inp" id="sQ" placeholder="Buscar sección, colonia o nombre del COT"></div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><select class="inp" id="sD"></select><select class="inp" id="sT"><option value="">Estructura y refuerzo (2,310)</option><option value="E">Solo estructura (423)</option><option value="R">Solo refuerzo (1,887)</option></select></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px"><select class="inp" id="sD"></select><select class="inp" id="sM"><option value="">Todos los municipios</option></select><select class="inp" id="sT"><option value="">Estructura y refuerzo (2,310)</option><option value="E">Solo estructura (423)</option><option value="R">Solo refuerzo (1,887)</option></select></div>
           </div>
           <div class="chips" id="sChips">
             <button class="chip on" data-s="todas" type="button" style="--c:#1d1316">Todas<span id="scT"></span></button>
@@ -1011,7 +1011,7 @@ function iniciar(){
   const fd = $("fd"); fd.innerHTML = "";
   if (me.distrito === "TODOS"){ fd.innerHTML = `<option value="">Todos los distritos</option>` + Object.keys(DISTRITOS).map(d => `<option value="${d}">Distrito ${d2(d)} · ${DISTRITOS[d]}</option>`).join(""); }
   else { fd.innerHTML = `<option value="${me.distrito}">Distrito ${d2(me.distrito)} · ${DISTRITOS[me.distrito] || ""}</option>`; fd.disabled = true; }
-  $("fDto").innerHTML = $("fd").innerHTML; $("fDto").disabled = $("fd").disabled; $("sD").innerHTML = $("fd").innerHTML;
+  $("fDto").innerHTML = $("fd").innerHTML; $("fDto").disabled = $("fd").disabled; $("sD").innerHTML = $("fd").innerHTML; llenarMunSecc();
   $("uD").innerHTML = Object.keys(DISTRITOS).map(d => `<option value="${d}">Distrito ${d2(d)} · cabecera ${DISTRITOS[d]}</option>`).join("") + `<option value="TODOS">Todos los distritos (solo admin)</option>`;
   llenarMunicipios();
   cargar();
@@ -1727,8 +1727,8 @@ document.addEventListener("pointerdown", e => { if (!e.target.closest(".spick"))
 // ---- Apartado de secciones ----
 let sEst = "todas", sShown = 150;
 function filasSecc(){
-  const occ = ocupacion(), d = $("sD").value, st = $("sT").value, q = $("sQ").value.trim().toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-  const todas = SCAT.s.filter(r => (!d || r[0] === Number(d)) && (!st || (st === "E" ? r[4] > 0 : r[4] === 0))).map(r => {
+  const occ = ocupacion(), d = $("sD").value, sm = $("sM").value, st = $("sT").value, q = $("sQ").value.trim().toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const todas = SCAT.s.filter(r => (!d || r[0] === Number(d)) && (sm === "" || r[2] === Number(sm)) && (!st || (st === "E" ? r[4] > 0 : r[4] === 0))).map(r => {
     const who = occ.get(r[1]) || [];
     const mal = who.some(i => i.tipo && (i.tipo === "ESTRUCTURA") !== (r[4] > 0));
     return { r, who, mal, k: who.length > 1 ? "dup" : who.length ? "ocu" : "dis" };
@@ -1759,15 +1759,25 @@ dup:"⚠ Dos o más COT tienen la misma sección. Corrige la sección de alguno 
 }
 $("sChips").onclick = e => { const c = e.target.closest(".chip"); if (!c) return; sEst = c.dataset.s; sShown = 150; $("sChips").querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === c)); pintarSecc(); };
 let sqT; $("sQ").addEventListener("input", () => { clearTimeout(sqT); sqT = setTimeout(() => { sShown = 150; pintarSecc(); }, 200); });
-$("sD").onchange = () => { sShown = 150; pintarSecc(); };
+function llenarMunSecc(){
+  const d = $("sD").value, prev = $("sM").value;
+  const usados = [...new Set(SCAT.s.filter(r => !d || r[0] === Number(d)).map(r => r[2]))].sort((a, b) => MUNS[a].localeCompare(MUNS[b], "es"));
+  $("sM").innerHTML = `<option value="">Todos los municipios</option>` + usados.map(i => {
+    const n = SCAT.s.filter(r => r[2] === i && (!d || r[0] === Number(d))).length;
+    return `<option value="${i}">${esc(MUNS[i])} (${n})</option>`; }).join("");
+  if (usados.includes(Number(prev))) $("sM").value = prev;
+}
+llenarMunSecc();
+$("sD").onchange = () => { llenarMunSecc(); sShown = 150; pintarSecc(); };
+$("sM").onchange = () => { sShown = 150; pintarSecc(); };
 $("sT").onchange = () => { sShown = 150; pintarSecc(); };
 $("sXls").onclick = () => {
   const { list } = filasSecc(); if (!list.length){ toast("No hay secciones en esta lista"); return; }
-  const d = $("sD").value, nom = { todas:"todas", dis:"disponibles", ocu:"ocupadas", dup:"repetidas" }[sEst];
+  const d = $("sD").value, smv = $("sM").value, nom = { todas:"todas", dis:"disponibles", ocu:"ocupadas", dup:"repetidas" }[sEst];
   const rows = list.map(x => [d2(x.r[0]), MUNS[x.r[2]], x.r[1], x.r[4] > 0 ? "ESTRUCTURA" : "REFUERZO", x.k === "dis" ? "DISPONIBLE" : x.k === "dup" ? "REPETIDA" : "OCUPADA",
     x.who.map(i => i.reg ? i.reg.nombres + " " + i.reg.apellidos : i.nombre).join(" / "), x.who.map(i => i.curp).join(" / "), x.r[3]]);
-  bajar(xlsx(`Secciones ${nom.replace(/_/g, " ")} · ${d ? "Distrito " + d2(d) : "Todos los distritos"} · ${new Date().toLocaleDateString("es-MX")}`,
-    ["DISTRITO","MUNICIPIO","SECCION","TIPO","ESTADO","COT EN EL SISTEMA","CURP","COLONIAS"], rows), `Secciones_${nom}_${d ? "Dtto" + d2(d) : "todos"}.xlsx`);
+  bajar(xlsx(`Secciones ${nom.replace(/_/g, " ")} · ${d ? "Distrito " + d2(d) : "Todos los distritos"}${smv !== "" ? " · " + MUNS[Number(smv)] : ""} · ${new Date().toLocaleDateString("es-MX")}`,
+    ["DISTRITO","MUNICIPIO","SECCION","TIPO","ESTADO","COT EN EL SISTEMA","CURP","COLONIAS"], rows), `Secciones_${nom}_${d ? "Dtto" + d2(d) : "todos"}${smv !== "" ? "_" + MUNS[Number(smv)].replace(/\s+/g, "") : ""}.xlsx`);
   toast(`Excel descargado (${list.length})`);
 };
 
