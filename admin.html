@@ -1217,7 +1217,8 @@ async function detalle(curp){
   </div>`;
   let b = "";
   if (R){
-    b += `<div class="sec">Ver</div><div class="seg"><button class="btn" id="dVer" type="button">Frente</button><button class="btn" id="dRev" type="button">Reverso</button>${R.ine ? `<button class="btn" id="dIne" type="button">INE</button>` : `<button class="btn" type="button" disabled>Sin INE</button>`}</div>`;
+    b += `<div class="sec">Ver</div><div class="seg"><button class="btn" id="dVer" type="button">Frente</button><button class="btn" id="dRev" type="button">Reverso</button>${R.ine ? `<button class="btn" id="dIne" type="button">INE</button>` : `<button class="btn" type="button" disabled>Sin INE</button>`}</div>
+    <button class="btn btn-sec full" id="dAjus" type="button" style="margin-top:8px">✂️ Ajustar recorte de foto e INE</button>`;
     if (R.estado !== "DESCARGADO" || R.estado !== "VALIDADO"){
       let dec = "";
       if (R.estado !== "VALIDADO" && R.estado !== "DESCARGADO") dec += `<button class="btn btn-ok${R.estado === "RECHAZADO" ? " full" : ""}" id="dVal" type="button"><svg class="ico"><use href="#i-check"/></svg>Validar</button>`;
@@ -1272,6 +1273,8 @@ async function detalle(curp){
   if (!R) return;
   const ver = async (btn, fn) => { busy(btn, true, "Cargando..."); try { $("dGaf").src = await fn(); $("dGaf").style.display = "block"; $("dGaf").scrollIntoView({ behavior:"smooth", block:"nearest" }); } catch(e){ toast(e.message || "No se pudo cargar"); } busy(btn, false); };
   $("dVer").onclick = () => ver($("dVer"), async () => "data:image/jpeg;base64," + await archivo(curp, "gafete"));
+  $("dAjus").onclick = () => ajustarFotos(i);
+  (async () => { try { const b = await archivo(curp, "gafete"); if ($("ovDet").classList.contains("show") && $("dName").textContent === nom){ $("dGaf").src = "data:image/jpeg;base64," + b; $("dGaf").style.display = "block"; } } catch(e){} })();
   $("dRev").onclick = () => ver($("dRev"), async () => bytesUrl(R.ine ? await reversoCon(await archivo(curp, "ine")) : await getBack()));
   if ($("dIne")) $("dIne").onclick = () => ver($("dIne"), async () => "data:image/jpeg;base64," + await archivo(curp, "ine"));
   if ($("dPerm")) $("dPerm").onclick = async () => {
@@ -1380,6 +1383,84 @@ function asignarSecc(i){
   };
   $("aGo").onclick = () => { if (!elegida) return; const c = SBY.get(elegida); if (c && c[0] !== Number(i.distrito) && !confirm(`La sección ${elegida} es del Distrito ${d2(c[0])} y este COT está en el ${d2(i.distrito)}. Se le cambiará también el distrito. ¿Seguir?`)) return; guardar(elegida, $("aGo")); };
   if ($("aPend")) $("aPend").onclick = () => { if (confirm(`¿Quitarle la sección ${i.seccion} a ${nom}? Quedará pendiente y no podrá hacer su gafete hasta que le asignes otra.`)) guardar("", $("aPend")); };
+}
+// ---- Ajustar recorte de foto e INE (solo admin) ----
+const PHOTO_BOX = { x:492, y:360, w:334, h:335 }, INE_AR = 340 / 214;
+const imgDe = src => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
+function rotarImg(im, deg){
+  const c = document.createElement("canvas"), r = deg % 180 !== 0; c.width = r ? im.height : im.width; c.height = r ? im.width : im.height;
+  const g = c.getContext("2d"); g.translate(c.width/2, c.height/2); g.rotate(deg * Math.PI / 180); g.drawImage(im, -im.width/2, -im.height/2); return c;
+}
+// Recortador: el marco tiene la proporción final; la imagen se mueve y se acerca (nunca deja huecos)
+function recortador(wrap, src, ar){
+  const cv = document.createElement("canvas"), W = Math.min(wrap.clientWidth || 340, 420), H = Math.round(W / ar);
+  cv.width = W * 2; cv.height = H * 2; cv.style.cssText = `width:${W}px;height:${H}px;border-radius:12px;touch-action:none;cursor:grab;background:#eee;display:block;margin:0 auto`;
+  wrap.innerHTML = ""; wrap.appendChild(cv);
+  const st = { img: src, z: 1, x: 0, y: 0 }, g = cv.getContext("2d");
+  const base = () => Math.max(cv.width / st.img.width, cv.height / st.img.height);
+  const lim = () => { const sc = base() * st.z, w = st.img.width * sc, h = st.img.height * sc; const mx = (w - cv.width) / 2, my = (h - cv.height) / 2; st.x = Math.max(-mx, Math.min(mx, st.x)); st.y = Math.max(-my, Math.min(my, st.y)); return { sc, w, h }; };
+  const draw = () => { const { w, h } = lim(); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(st.img, (cv.width - w)/2 + st.x, (cv.height - h)/2 + st.y, w, h);
+    g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 2; for (let k = 1; k < 3; k++){ g.beginPath(); g.moveTo(cv.width*k/3, 0); g.lineTo(cv.width*k/3, cv.height); g.moveTo(0, cv.height*k/3); g.lineTo(cv.width, cv.height*k/3); g.stroke(); } };
+  let drag = null;
+  cv.onpointerdown = e => { drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); cv.style.cursor = "grabbing"; };
+  cv.onpointermove = e => { if (!drag) return; st.x += (e.clientX - drag.x) * 2; st.y += (e.clientY - drag.y) * 2; drag = { x: e.clientX, y: e.clientY }; draw(); };
+  cv.onpointerup = cv.onpointercancel = () => { drag = null; cv.style.cursor = "grab"; };
+  cv.onwheel = e => { e.preventDefault(); st.z = Math.max(1, Math.min(4, st.z * (e.deltaY < 0 ? 1.06 : 1/1.06))); api_.onZoom && api_.onZoom(st.z); draw(); };
+  const api_ = {
+    zoom(z){ st.z = Math.max(1, Math.min(4, z)); draw(); },
+    rotar(deg){ st.img = rotarImg(st.img, deg); st.z = 1; st.x = 0; st.y = 0; draw(); },
+    cambiado: () => st.z !== 1 || st.x !== 0 || st.y !== 0 || st.img !== src,
+    // Devuelve el recorte en un canvas del tamaño pedido
+    salida(ow){ const { sc, w, h } = lim(), oh = Math.round(ow / ar), k = ow / cv.width, o = document.createElement("canvas"); o.width = ow; o.height = oh;
+      const og = o.getContext("2d"); og.imageSmoothingQuality = "high"; og.drawImage(st.img, ((cv.width - w)/2 + st.x) * k, ((cv.height - h)/2 + st.y) * k, w * k, h * k); return o; }
+  };
+  draw(); return api_;
+}
+async function ajustarFotos(i){
+  const R = i.reg, nom = R.nombres + " " + R.apellidos;
+  msg(`<h3 style="text-align:center">Ajustar recorte · ${esc(nom)}</h3><div class="ctr"><span class="spinner dark"></span><p class="note">Cargando foto e INE...</p></div>`);
+  let gaf, foto, ine = null;
+  try {
+    const [g, f, n] = await Promise.all([archivo(i.curp, "gafete"), archivo(i.curp, "foto"), R.ine ? archivo(i.curp, "ine") : Promise.resolve(null)]);
+    gaf = await imgDe("data:image/jpeg;base64," + g); foto = await imgDe("data:image/jpeg;base64," + f); if (n) ine = await imgDe("data:image/jpeg;base64," + n);
+  } catch(e){ closeMsg(); toast("No se pudieron cargar las imágenes: " + (e.message || e)); return; }
+  msg(`<h3 style="text-align:center;margin-bottom:4px">Ajustar recorte</h3><p class="note" style="text-align:center;margin:0 0 10px">${esc(nom)} · arrastra para mover y usa la barra para acercar</p>
+    <style>#ajTabs .on{background:#fff;color:#7a1f33;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.08)}</style><div class="seg" id="ajTabs" style="margin-bottom:10px"><button class="btn on" data-t="f" type="button">📷 Foto</button>${ine ? `<button class="btn" data-t="i" type="button">🪪 INE</button>` : ""}</div>
+    <div id="ajF"><div id="ajFC"></div><input type="range" id="ajFZ" min="1" max="4" step="0.01" value="1" style="width:100%;margin-top:10px"></div>
+    ${ine ? `<div id="ajI" style="display:none"><div id="ajIC"></div><input type="range" id="ajIZ" min="1" max="4" step="0.01" value="1" style="width:100%;margin-top:10px">
+      <div class="mb" style="margin-top:6px"><button class="btn btn-sec" type="button" id="ajIL">↺ Girar</button><button class="btn btn-sec" type="button" id="ajIR">↻ Girar</button></div></div>` : ""}
+    <p class="note" style="margin:10px 0 0">Solo se puede recortar más (acercar), no agregar lo que no venía en la foto original.</p>
+    <div class="mb" style="margin-top:12px"><button class="btn btn-sec" type="button" onclick="closeMsg()">Cancelar</button><button class="btn btn-main" id="ajGo" type="button">Guardar recorte</button></div>`);
+  const cf = recortador($("ajF").querySelector("#ajFC"), foto, PHOTO_BOX.w / PHOTO_BOX.h);
+  cf.onZoom = z => $("ajFZ").value = z; $("ajFZ").oninput = () => cf.zoom(+$("ajFZ").value);
+  let ci = null;
+  const tabs = $("ajTabs");
+  tabs.onclick = e => { const b = e.target.closest("button"); if (!b) return; tabs.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    $("ajF").style.display = b.dataset.t === "f" ? "" : "none"; if ($("ajI")) $("ajI").style.display = b.dataset.t === "i" ? "" : "none";
+    if (b.dataset.t === "i" && !ci){ ci = recortador($("ajIC"), ine, INE_AR); ci.onZoom = z => $("ajIZ").value = z; $("ajIZ").oninput = () => ci.zoom(+$("ajIZ").value);
+      $("ajIL").onclick = () => { ci.rotar(-90); $("ajIZ").value = 1; }; $("ajIR").onclick = () => { ci.rotar(90); $("ajIZ").value = 1; }; } };
+  $("ajGo").onclick = async () => {
+    const ineCambio = !!(ci && ci.cambiado());
+    if (!cf.cambiado() && !ineCambio){ toast("No moviste nada"); return; }
+    busy($("ajGo"), true, "Guardando...");
+    try {
+      const k = gaf.width / TW, fr = document.createElement("canvas"); fr.width = gaf.width; fr.height = gaf.height;
+      const fg = fr.getContext("2d"); fg.drawImage(gaf, 0, 0);
+      const fotoC = cf.salida(PHOTO_BOX.w * 2);
+      fg.drawImage(fotoC, PHOTO_BOX.x * k, PHOTO_BOX.y * k, PHOTO_BOX.w * k, PHOTO_BOX.h * k);
+      const jb = (c, q) => c.toDataURL("image/jpeg", q).split(",")[1];
+      const ineB64 = ineCambio ? jb(ci.salida(Math.min(1100, Math.max(680, ine.width))), 0.88) : (ine ? jb((() => { const c = document.createElement("canvas"); c.width = ine.width; c.height = ine.height; c.getContext("2d").drawImage(ine, 0, 0); return c; })(), 0.9) : null);
+      const frente = jb(fr, 0.88), fB = b64Bytes(frente), bB = ineB64 ? await reversoCon(ineB64) : await getBack();
+      const pdf = buildPdf([{ f: fB, b: bB }]);
+      const pdfB64 = await new Promise(r => { const fl = new FileReader(); fl.onload = () => r(String(fl.result).split(",")[1]); fl.readAsDataURL(pdf); });
+      const back = await imgDe(bytesUrl(bB)), sc = (src, w) => { const c = document.createElement("canvas"); c.width = w; c.height = Math.round(w * src.height / src.width); c.getContext("2d").drawImage(src, 0, 0, c.width, c.height); return c; };
+      const f420 = sc(fr, 420), b420 = sc(back, 420), vis = document.createElement("canvas"); vis.width = f420.width * 2 + 24; vis.height = f420.height + 16;
+      const vg = vis.getContext("2d"); vg.fillStyle = "#fff"; vg.fillRect(0, 0, vis.width, vis.height); vg.drawImage(f420, 8, 8); vg.drawImage(b420, f420.width + 16, 8);
+      const r = await api({ action:"ajustarFotos", curp:i.curp, gafete:frente, foto:jb(fotoC, 0.88), ine: ineCambio ? ineB64 : "", pdf:pdfB64, vista:jb(vis, 0.72), mini:jb(sc(fr, 240), 0.7) }, 120000);
+      if (!r.ok) throw new Error(r.error);
+      cacheArch.clear(); closeMsg(); toast("Recorte guardado"); $("dGaf").src = "data:image/jpeg;base64," + frente; $("dGaf").style.display = "block"; $("dGaf").scrollIntoView({ behavior:"smooth", block:"start" });
+    } catch(e){ if (e.message !== "sesion") toast(e.message || "No se pudo guardar"); busy($("ajGo"), false); }
+  };
 }
 function pedirRechazo(i){
   const nom = i.reg.nombres + " " + i.reg.apellidos;
