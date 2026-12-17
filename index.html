@@ -234,6 +234,7 @@
   .auth .amsg.show{display:block;animation:fadeUp .25s}
   .auth .amsg.err{background:#fdf0f1;color:#9b1c2e;border:1px solid #f3cfd4}
   .auth .amsg.info{background:#f1f6fd;color:#1d4f86;border:1px solid #d3e2f5}
+  .auth .amsg.info b.t{display:block;font-size:15px;margin-bottom:3px}
   .auth .amsg.hecho{background:#eef8f1;color:#17603a;border:1px solid #c9e8d4} .auth .amsg.hecho b.t{display:block;font-size:15px;margin-bottom:3px}
   .auth .help2{font-size:12.5px;color:#8a7d80;text-align:center;margin:18px 0 0;line-height:1.5}
   .auth .help2 a{color:#7a1f30;font-weight:600;text-decoration:none}
@@ -1728,7 +1729,10 @@ $("curpGo").onclick = async () => {
     if (!r.ok) gmsg(r.error || "No se pudo verificar.", "err");
     else if (!r.permitido){ shake($("curpInp")); gmsg("Tu CURP no aparece en la lista de COT. Revisa que esté bien escrita o comunícate con tu enlace de distrito.", "err"); }
     else {
-      if (r.registrado){
+      if (r.pendiente && !r.registrado){
+        $("curpInp").value = ""; $("curpInp").classList.remove("okc"); $("curpCnt").textContent = "0/18"; $("curpHint").textContent = "Viene en tu credencial del INE"; $("curpHint").className = "";
+        gmsg(`<b class="t">⏳ Tu sección está pendiente</b>Todavía no tienes una sección asignada. Tu coordinación distrital te avisará cuando esté lista para que hagas tu gafete.`, "info"); vib(20);
+      } else if (r.registrado){
         const t = textoEstado(r.estado, r.distrito);
         $("curpInp").value = ""; $("curpInp").classList.remove("okc"); $("curpCnt").textContent = "0/18"; $("curpHint").textContent = "Viene en tu credencial del INE"; $("curpHint").className = "";
         gmsg(`<b class="t">✅ ${t[1]}</b>${t[2]}<br><small>Ya no necesitas volver a entrar. Si hay que corregir algo, comunícate con ${t[3]}.</small>`, "hecho"); vib(20);

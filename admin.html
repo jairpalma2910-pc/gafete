@@ -735,7 +735,7 @@
         <div class="card">
           <div class="toolbar">
             <div class="search"><svg class="ico"><use href="#i-search"/></svg><input class="inp" id="q" placeholder="Buscar por nombre, CURP o sección"></div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><select class="inp solo-cot" id="fd"></select><select class="inp solo-cot" id="ft"><option value="">Estructura y refuerzo</option><option value="ESTRUCTURA">Solo COT estructura</option><option value="REFUERZO">Solo COT refuerzo (todos)</option><option value="R:CENTRAL">Refuerzo · Central</option><option value="R:IMPULSOR">Refuerzo · Impulsor</option><option value="R:">Refuerzo sin rol</option><option value="SIN">Sin tipo asignado</option></select></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><select class="inp solo-cot" id="fd"></select><select class="inp solo-cot" id="ft"><option value="">Estructura y refuerzo</option><option value="ESTRUCTURA">Solo COT estructura</option><option value="REFUERZO">Solo COT refuerzo (todos)</option><option value="R:CENTRAL">Refuerzo · Central</option><option value="R:IMPULSOR">Refuerzo · Impulsor</option><option value="R:">Refuerzo sin rol</option><option value="SIN">Sin tipo asignado</option><option value="PSEC">Pendientes de sección</option></select></div>
           </div>
           <div class="chips" id="chips">
             <button class="chip on" data-e="todos" type="button">Todos<span id="cT"></span></button>
@@ -1104,11 +1104,13 @@ function pintarTipos(){
       ${t === "REFUERZO" ? `<div class="troles">${[["CENTRAL","Central"],["IMPULSOR","Impulsor"],["","Sin rol"]].map(([k, n]) => { const g = gente.filter(i => (i.rol || "") === k); return k || g.length ? `<button type="button" data-r="${k}"><b>${g.length.toLocaleString("es-MX")}</b> ${n} <small>${g.filter(i => i.reg).length} con gafete</small></button>` : ""; }).join("")}</div>` : ""}
       <div class="tfoot"><span><b>${ocup.toLocaleString("es-MX")}</b> de ${secTot.toLocaleString("es-MX")} secciones ocupadas</span><span><b>${(secTot - ocup).toLocaleString("es-MX")}</b> disponibles</span></div></div>`;
   };
-  const sinTipo = items.filter(i => !i.fuera && !i.tipo).length;
+  const sinTipo = items.filter(i => !i.fuera && !i.tipo).length, pendSec = items.filter(i => !i.fuera && !parseInt(i.seccion, 10)).length;
   $("tipoBox").innerHTML = caja("ESTRUCTURA", "COT Estructura", "tE", 423, r => r[4] > 0) + caja("REFUERZO", "COT Refuerzo", "tR", 1887, r => r[4] === 0) +
-    (sinTipo ? `<div class="tsin" id="tSin">⚠ <b>${sinTipo}</b> COT de la base no tienen tipo (estructura o refuerzo). Toca aquí para verlos y asignarlo.</div>` : "");
+    (sinTipo ? `<div class="tsin" id="tSin">⚠ <b>${sinTipo}</b> COT de la base no tienen tipo (estructura o refuerzo). Toca aquí para verlos y asignarlo.</div>` : "") +
+    (pendSec ? `<div class="tsin" id="tPSec">⏳ <b>${pendSec}</b> ${pendSec === 1 ? "COT está pendiente" : "COT están pendientes"} de sección: no pueden hacer su gafete hasta que se la asignes. Toca aquí para verlos.</div>` : "");
   setTimeout(() => $("tipoBox").querySelectorAll(".bar i").forEach(i => i.style.width = i.dataset.w + "%"), 80);
   $("tipoBox").querySelectorAll(".tcard").forEach(c => c.onclick = e => { const rb = e.target.closest(".troles button"); $("ft").value = rb ? "R:" + rb.dataset.r : c.dataset.t; $("fd").value = ""; setEstado("todos"); irA("pList"); });
+  if ($("tPSec")) $("tPSec").onclick = () => { $("ft").value = "PSEC"; $("fd").value = ""; setEstado("todos"); irA("pList"); };
   if ($("tSin")) $("tSin").onclick = () => { $("ft").value = "SIN"; $("fd").value = ""; setEstado("todos"); irA("pList"); };
 }
 function badge(id, n){ const b = $(id); if (!b) return; b.textContent = n > 99 ? "99+" : n; b.classList.toggle("show", n > 0); }
@@ -1151,6 +1153,7 @@ $("fDto").onchange = pintarFlujo;
 function pasaTipo(i, ft){
   if (!ft) return true;
   if (ft === "SIN") return !i.tipo && !i.fuera;
+  if (ft === "PSEC") return !i.fuera && !parseInt(i.seccion, 10);
   if (ft.startsWith("R:")) return i.tipo === "REFUERZO" && (i.rol || "") === ft.slice(2);
   return i.tipo === ft;
 }
@@ -1200,7 +1203,7 @@ async function detalle(curp){
   const nom = i.reg ? i.reg.nombres + " " + i.reg.apellidos : i.nombre, R = i.reg;
   $("dName").textContent = nom; $("dSub").innerHTML = tagDe(i);
   $("dPh").innerHTML = R ? `<span class="spinner dark"></span>` : `<svg width="46" height="46" viewBox="0 0 24 24" fill="#cfc6c9"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>`;
-  $("dKv").innerHTML = `<div><b>CURP</b><span class="mono">${esc(i.curp)}</span></div>${PROG === "SO" ? "" : `<div><b>Distrito</b>${d2(i.distrito)} · ${DISTRITOS[i.distrito] || ""}</div><div><b>Sección</b>${esc(i.seccion || "—")}</div>`}` +
+  $("dKv").innerHTML = `<div><b>CURP</b><span class="mono">${esc(i.curp)}</span></div>${PROG === "SO" ? "" : `<div><b>Distrito</b>${d2(i.distrito)} · ${DISTRITOS[i.distrito] || ""}</div><div><b>Sección</b><span>${parseInt(i.seccion, 10) ? esc(i.seccion) : '<span class="tag tn">Pendiente</span>'}${!i.fuera && (!R || R.estado === "RECHAZADO") ? ` <a href="#" id="dSecc" style="margin-left:8px;font-weight:700">${parseInt(i.seccion, 10) ? "Cambiar" : "Asignar"}</a>` : ""}</span></div>`}` +
     (!i.fuera && PROG !== "SO" ? `<div><b>Tipo</b><span class="tsw" id="dTipo"><button type="button" data-t="ESTRUCTURA" class="${i.tipo === "ESTRUCTURA" ? "on" : ""}">Estructura</button><button type="button" data-t="REFUERZO" class="${i.tipo === "REFUERZO" ? "on" : ""}">Refuerzo</button></span></div>` : "") +
     (!i.fuera && PROG !== "SO" && i.tipo === "REFUERZO" ? `<div><b>Rol</b><span class="tsw" id="dRol"><button type="button" data-r="CENTRAL" class="${i.rol === "CENTRAL" ? "on" : ""}">Central</button><button type="button" data-r="IMPULSOR" class="${i.rol === "IMPULSOR" ? "on" : ""}">Impulsor</button></span></div>` : "") +
     (i.nombre && !i.fuera ? `<div><b>En base</b>${esc(i.nombre)}</div>` : "") + (i.tel ? `<div><b>Tel.</b><a href="tel:${esc(i.tel)}">${esc(i.tel)}</a></div>` : "") +
@@ -1234,12 +1237,13 @@ async function detalle(curp){
   if ($("dTipo")) $("dTipo").onclick = async e => {
     const t = e.target.closest("button"); if (!t || t.classList.contains("on")) return;
     const sec = SBY.get(parseInt(i.seccion, 10));
-    if (sec && ((t.dataset.t === "ESTRUCTURA") !== (sec[4] > 0)) && !confirm(`Ojo: la sección ${i.seccion} es de ${sec[4] > 0 ? "ESTRUCTURA" : "REFUERZO"}. ¿Cambiarlo a ${t.dataset.t} de todos modos?`)) return;
+    if (sec && ((t.dataset.t === "ESTRUCTURA") !== (sec[4] > 0))){ toast(`No se puede: la sección ${i.seccion} es de ${sec[4] > 0 ? "ESTRUCTURA" : "REFUERZO"}. Primero cámbiale la sección o déjala pendiente.`); return; }
     let rol = "";
     if (t.dataset.t === "REFUERZO"){ rol = await pedirRol(1); if (rol === null) return; }
     try { const r = await api({ action:"tipoBase", curp, tipo:t.dataset.t, rol }); if (!r.ok) throw new Error(r.error); i.tipo = t.dataset.t; i.rol = rol; toast("Ahora es COT " + t.dataset.t.toLowerCase() + (rol ? " · " + rol.toLowerCase() : "")); await cargar(); detalle(curp); }
     catch(err){ if (err.message !== "sesion") toast(err.message); }
   };
+  if ($("dSecc")) $("dSecc").onclick = e => { e.preventDefault(); asignarSecc(i); };
   if ($("dRol")) $("dRol").onclick = async e => {
     const t = e.target.closest("button"); if (!t || t.classList.contains("on")) return;
     try { const r = await api({ action:"tipoBase", curp, tipo:"REFUERZO", rol:t.dataset.r }); if (!r.ok) throw new Error(r.error); i.rol = t.dataset.r; $("dRol").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === t)); toast("Ahora es refuerzo " + t.dataset.r.toLowerCase()); cargar(); }
@@ -1342,6 +1346,40 @@ async function moverACot(curp, nom){
       toast(`Listo: ${nom} ahora es COT ${tp.toLowerCase()}${rol ? " " + rol.toLowerCase() : ""} · Distrito ${d2(d)} · Sección ${elegida}`); cargar();
     } catch(e){ if (e.message !== "sesion") toast(e.message); busy($("mGo"), false); }
   };
+}
+// ---- Asignar / cambiar / dejar pendiente la sección de un COT (respeta estructura = 423, refuerzo = las demás) ----
+function asignarSecc(i){
+  const nom = i.reg ? i.reg.nombres + " " + i.reg.apellidos : i.nombre, tp = i.tipo;
+  if (!tp){ toast("Primero elige si es COT estructura o refuerzo"); return; }
+  const occ = ocupacion(); let elegida = null;
+  const norm = t => String(t).toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  msg(`<h3 style="text-align:center">Sección de ${esc(nom)}</h3><p class="note" style="margin:2px 0 10px">COT <b>${tp.toLowerCase()}</b> · solo salen secciones ${tp === "ESTRUCTURA" ? "de estructura (las 423)" : "de refuerzo"} libres. Actual: <b>${parseInt(i.seccion, 10) || "pendiente"}</b>.</p>
+    <label class="l">Distrito</label><select class="inp" id="aD">${Object.keys(DISTRITOS).map(d => `<option value="${d}"${Number(d) === Number(i.distrito) ? " selected" : ""}>Distrito ${d2(d)} · ${DISTRITOS[d]}</option>`).join("")}</select>
+    <label class="l" style="margin-top:10px">Sección <span id="aCnt" class="sm"></span></label><input class="inp" id="aQ" inputmode="numeric" autocomplete="off" placeholder="Busca por número o colonia">
+    <div id="aList" style="max-height:230px;overflow:auto;margin-top:6px;border:1px solid #e6e1e3;border-radius:12px"></div>
+    <div class="mb" style="margin-top:14px">${parseInt(i.seccion, 10) ? `<button class="btn btn-sec" type="button" id="aPend">Dejar pendiente</button>` : `<button class="btn btn-sec" type="button" onclick="closeMsg()">Cancelar</button>`}<button class="btn btn-main" id="aGo" type="button" disabled>Asignar sección</button></div>`);
+  const pintar = () => {
+    const d = Number($("aD").value), q = norm($("aQ").value.trim());
+    const libres = SCAT.s.filter(r => r[0] === d && (tp === "ESTRUCTURA" ? r[4] > 0 : r[4] === 0) && !(occ.get(r[1]) || []).some(x => x.curp !== i.curp));
+    $("aCnt").textContent = `· ${libres.length} disponibles`;
+    const list = libres.filter(r => !q || String(r[1]).startsWith(q) || norm(r[3]).includes(q)).slice(0, 150);
+    $("aList").innerHTML = list.length ? list.map(r => `<div class="mso" data-s="${r[1]}" style="padding:9px 12px;cursor:pointer;border-bottom:1px solid #f1eef0${elegida === r[1] ? ";background:#f6e9ec" : ""}"><b>${r[1]}</b> <span class="sm">${esc(MUNS[r[2]])} · ${esc(r[3].length > 70 ? r[3].slice(0, 70) + "…" : r[3])}</span></div>`).join("")
+      : `<div class="sm" style="padding:12px">No hay secciones libres con esa búsqueda.</div>`;
+    $("aGo").disabled = !elegida;
+  };
+  $("aD").onchange = () => { elegida = null; $("aQ").value = ""; pintar(); };
+  $("aQ").oninput = () => { elegida = null; pintar(); };
+  $("aList").onclick = e => { const o = e.target.closest(".mso"); if (!o) return; elegida = Number(o.dataset.s); $("aQ").value = o.dataset.s; pintar(); };
+  pintar();
+  const guardar = async (secc, btn) => {
+    busy(btn, true, "Guardando...");
+    try {
+      const r = await api({ action:"asignarSeccion", curp:i.curp, seccion:secc, distrito: secc ? (SBY.get(secc) || [i.distrito])[0] : "" }); if (!r.ok) throw new Error(r.error);
+      closeMsg(); toast(secc ? `Listo: sección ${secc} asignada a ${nom}` : `${nom} quedó pendiente de sección`); await cargar(); detalle(i.curp);
+    } catch(e){ if (e.message !== "sesion") toast(e.message); busy(btn, false); }
+  };
+  $("aGo").onclick = () => { if (!elegida) return; const c = SBY.get(elegida); if (c && c[0] !== Number(i.distrito) && !confirm(`La sección ${elegida} es del Distrito ${d2(c[0])} y este COT está en el ${d2(i.distrito)}. Se le cambiará también el distrito. ¿Seguir?`)) return; guardar(elegida, $("aGo")); };
+  if ($("aPend")) $("aPend").onclick = () => { if (confirm(`¿Quitarle la sección ${i.seccion} a ${nom}? Quedará pendiente y no podrá hacer su gafete hasta que le asignes otra.`)) guardar("", $("aPend")); };
 }
 function pedirRechazo(i){
   const nom = i.reg.nombres + " " + i.reg.apellidos;
