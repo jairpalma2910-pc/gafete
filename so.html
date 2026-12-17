@@ -877,7 +877,7 @@ function aplicarSugerencia(){
   $("sbDet").innerHTML = `${info ? info.mun : "Baja California"}<br>Distrito ${String(d).padStart(2,"0")}`;
   $("sugBox").style.display = ""; $("manual").style.display = "none";
   $("sbTagTxt").textContent = "Tu sección asignada";
-  $("seccSub").textContent = "Esta es la sección que tienes asignada en tu estructura.";
+  $("seccSub").textContent = "Esta es la sección que tienes asignada.";
   if (d) selectDistrito(d, false);
   pickSeccion(Number(asignada.seccion), !info);
 }
