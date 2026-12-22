@@ -1284,7 +1284,7 @@ async function detalle(curp){
   };
   if ($("dVal")) $("dVal").onclick = () => revisar(i, "VALIDAR");
   if ($("dRej")) $("dRej").onclick = () => pedirRechazo(i);
-  $("dPdf").onclick = async () => { busy($("dPdf"), true, "Descargando..."); try { await descargarPdf(i); } catch(e){ toast(e.message); } busy($("dPdf"), false); };
+  $("dPdf").onclick = async () => { busy($("dPdf"), true, "Descargando..."); try { const d = await descargarPdf(i); if (PROG === "COT") { $("ovDet").classList.remove("show"); mandarDistrital(i, d); } } catch(e){ toast(e.message); } if ($("dPdf")) busy($("dPdf"), false); };
   $("dDel").onclick = async () => {
     if (!confirm(`¿Borrar el registro de ${nom}?\n\nSu carpeta (gafete, foto e INE) se manda a la papelera de Drive y podrá entrar con su CURP para hacer su gafete de nuevo.`)) return;
     busy($("dDel"), true, "Borrando...");
