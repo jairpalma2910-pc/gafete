@@ -945,7 +945,7 @@ const LINK_PANEL = location.href.split("#")[0].split("?")[0];
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const d2 = d => String(d).padStart(2,"0");
-const BUILD = "20261222145855";
+const BUILD = "20261222150838";
 async function checarVersion(){
   try {
     if (BUILD.indexOf("__") === 0) return;
@@ -1635,14 +1635,9 @@ function mandarDistrital(i, d){
     <div style="background:#f6f2f3;border-radius:14px;padding:14px 12px;margin:6px 0 12px"><div style="font-size:19px;font-weight:800;color:#5d1626;line-height:1.25">${esc(en.n.toUpperCase())}</div><div class="sm" style="margin-top:4px">Distrito ${d2(dto)} · ${en.t.replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3")}</div></div>
     <div style="text-align:left;background:#fff;border:1px solid #eee3e6;border-radius:12px;padding:10px 12px;font-size:13px;color:#4a3a3f;margin-bottom:12px;white-space:pre-line">${esc(txt.replace(/\*/g, ""))}</div></div>
     <button class="waBtn" id="waGo" type="button"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16.04 3C9 3 3.3 8.7 3.3 15.73c0 2.25.6 4.45 1.72 6.38L3.2 29l7.08-1.84a12.7 12.7 0 0 0 5.76 1.38h.01c7.03 0 12.74-5.7 12.74-12.73C28.79 8.7 23.08 3 16.04 3Zm0 23.3h-.01a10.6 10.6 0 0 1-5.4-1.48l-.39-.23-4.2 1.1 1.12-4.1-.25-.42a10.55 10.55 0 0 1-1.62-5.64c0-5.84 4.76-10.6 10.61-10.6 5.84 0 10.6 4.76 10.6 10.6 0 5.85-4.76 10.6-10.6 10.6Zm5.82-7.94c-.32-.16-1.88-.93-2.17-1.03-.29-.11-.5-.16-.71.16-.21.32-.82 1.03-1 1.24-.19.21-.37.24-.69.08-.32-.16-1.35-.5-2.56-1.58-.95-.85-1.59-1.89-1.77-2.21-.19-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.19.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.71-1.71-.97-2.34-.26-.62-.52-.53-.71-.54h-.61c-.21 0-.56.08-.85.4-.29.32-1.11 1.09-1.11 2.65s1.14 3.07 1.3 3.29c.16.21 2.24 3.42 5.43 4.8.76.33 1.35.52 1.81.67.76.24 1.46.21 2 .13.61-.09 1.88-.77 2.15-1.51.27-.74.27-1.38.19-1.51-.08-.13-.29-.21-.61-.37Z"/></svg><span>Enviar a ${esc(corto)} por WhatsApp</span></button>
+    <p class="note" style="margin:10px 2px 0;font-size:12.5px">Se abre el chat de ${esc(corto)} con el mensaje listo, aunque no tengas guardado su número. Toca 📎 y adjunta el PDF que se acaba de descargar.</p>
     <button class="btn btn-sec full" type="button" onclick="closeMsg()" style="margin-top:10px;width:100%">Listo</button>`);
-  $("waGo").onclick = async () => {
-    if (puedeArchivo){
-      try { await navigator.share({ files:[new File([d.blob], d.nombre, { type:"application/pdf" })], text: txt.replace(/\*/g, "") }); return; }
-      catch(e){ if (e.name === "AbortError") return; }
-    }
-    window.open(wa, "_blank");
-  };
+  $("waGo").onclick = () => window.open(wa, "_blank");
 }
 function confirmarDescarga(i){
   const nom = i.reg.nombres + " " + i.reg.apellidos;
