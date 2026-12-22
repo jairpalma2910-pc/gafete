@@ -1478,12 +1478,14 @@ async function descargarPdf(i){
   const r = await api({ action:"descargar", curp:i.curp });
   if (!r.ok){ const e = new Error(r.error || "No se pudo descargar"); e.bloqueado = r.bloqueado; throw e; }
   const nombre = `GAFETE_${limpio(r.nombre || i.curp)}.pdf`;
-  if (r.pdf) bajar(new Blob([b64Bytes(r.pdf)], { type:"application/pdf" }), nombre);
+  let blob;
+  if (r.pdf) blob = new Blob([b64Bytes(r.pdf)], { type:"application/pdf" });
   else { // registros anteriores sin PDF guardado
     const f = b64Bytes(r.gafete), b = r.ine ? await reversoCon(r.ine) : await getBack();
-    bajar(buildPdf([{ f, b }]), nombre);
+    blob = buildPdf([{ f, b }]);
   }
-  return true;
+  bajar(blob, nombre);
+  return { blob, nombre };
 }
 
 // ================== VISTA DEL DISTRITAL ==================
@@ -1589,6 +1591,38 @@ async function abrirGafete(i){
     catch(e){ if ($("gVis")) $("gVis").innerHTML = `<div class="empty">No se pudo cargar la vista.</div>`; }
   }
 }
+// ---- Después de descargar: mandarlo al Distrital institucional por WhatsApp ----
+const ENLACES_DTO = {
+  1:{ n:"Manuel de Jesús Cervantes Garcías", t:"6861949594" },
+  2:{ n:"Jesús Brian Pérez Parra", t:"6862140564" },
+  3:{ n:"Francisco Javier González Arce", t:"6461320632" },
+  4:{ n:"Leticia Lozano Rodríguez", t:"6631230860" },
+  5:{ n:"Diana Luisa González Martínez", t:"6623403874" },
+  6:{ n:"Yesenia Cabada Reyes", t:"6641233750" },
+  7:{ n:"Julio César Gallegos Esquivias", t:"6861448605" },
+  8:{ n:"Antonio Adolfo Herrera Guzmán", t:"6631278390" },
+  9:{ n:"Ramón Esteban Inzunza Gallegos", t:"6462270525" }
+};
+function mandarDistrital(i, d){
+  const R = i.reg, dto = Number(i.distrito || R.distrito), en = ENLACES_DTO[dto], nom = (R.nombres + " " + R.apellidos).toUpperCase();
+  const tipo = i.tipo === "ESTRUCTURA" ? "COT Estructura" : i.tipo === "REFUERZO" ? "COT Refuerzo" + (i.rol ? " · " + (i.rol === "CENTRAL" ? "Central" : "Impulsor") : "") : "COT";
+  const txt = `*Gafete COT listo para imprimir*\nNombre: ${nom}\nDistrito ${d2(dto)} · Sección ${i.seccion || R.seccion}\n${tipo}`;
+  if (!en){ toast("Gafete descargado · guárdalo bien"); return; }
+  const wa = `https://wa.me/52${en.t}?text=${encodeURIComponent(txt)}`;
+  const puedeArchivo = !!(navigator.canShare && d && d.blob && navigator.canShare({ files:[new File([d.blob], d.nombre, { type:"application/pdf" })] }));
+  msg(`<div class="ctr"><div class="bigIco" style="background:#e9f8ef">✅</div><h3>Gafete descargado</h3>
+    <p class="note" style="margin-bottom:6px">Mándaselo al <b>Distrital institucional</b>:</p>
+    <div style="background:#f6f2f3;border-radius:14px;padding:14px 12px;margin:6px 0 12px"><div style="font-size:19px;font-weight:800;color:#5d1626;line-height:1.25">${esc(en.n.toUpperCase())}</div><div class="sm" style="margin-top:4px">Distrito ${d2(dto)} · ${en.t.replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3")}</div></div>
+    <div style="text-align:left;background:#fff;border:1px solid #eee3e6;border-radius:12px;padding:10px 12px;font-size:13px;color:#4a3a3f;margin-bottom:12px;white-space:pre-line">${esc(txt.replace(/\*/g, ""))}</div></div>
+    ${puedeArchivo ? `<button class="btn full" id="waFile" type="button" style="background:#25d366;color:#fff;font-weight:800;font-size:16px;padding:14px;margin-bottom:8px">📎 Enviar PDF por WhatsApp</button>` : ""}
+    <a class="btn full" id="waChat" href="${wa}" target="_blank" rel="noopener" style="background:${puedeArchivo ? "#fff" : "#25d366"};color:${puedeArchivo ? "#128c7e" : "#fff"};border:${puedeArchivo ? "2px solid #25d366" : "0"};font-weight:800;font-size:16px;padding:13px;text-decoration:none;display:block;text-align:center">💬 Abrir chat de ${esc(en.n.split(" ")[0])}</a>
+    <p class="note" style="margin:10px 0 4px;font-size:12px">${puedeArchivo ? "Con <b>Enviar PDF</b> se abre WhatsApp con el archivo y el mensaje: elige a " + esc(en.n.split(" ")[0]) + " y envía." : "El PDF ya se descargó: en el chat toca 📎 y adjúntalo."}</p>
+    <button class="btn btn-sec full" type="button" onclick="closeMsg()" style="margin-top:6px">Listo</button>`);
+  if ($("waFile")) $("waFile").onclick = async () => {
+    try { await navigator.share({ files:[new File([d.blob], d.nombre, { type:"application/pdf" })], text: txt.replace(/\*/g, "") }); }
+    catch(e){ if (e.name !== "AbortError") window.open(wa, "_blank"); }
+  };
+}
 function confirmarDescarga(i){
   const nom = i.reg.nombres + " " + i.reg.apellidos;
   msg(`<div class="ctr k-rev"><div class="bigIco">⬇️</div><h3>¿Descargar ahora?</h3>
@@ -1597,9 +1631,9 @@ function confirmarDescarga(i){
     <div class="mb"><button class="btn btn-sec" type="button" onclick="closeMsg()">Todavía no</button><button class="btn btn-main" id="cdGo" type="button"><svg class="ico"><use href="#i-down"/></svg>Sí, descargar</button></div></div>`);
   $("cdGo").onclick = async () => {
     busy($("cdGo"), true, "Descargando...");
-    try { await descargarPdf(i); closeMsg(); cerrarGaf(); toast("Gafete descargado · guárdalo bien"); cargar(); }
+    try { const d = await descargarPdf(i); closeMsg(); cerrarGaf(); cargar(); mandarDistrital(i, d); }
     catch(e){ if (e.message !== "sesion") toast(e.message); if (e.bloqueado){ closeMsg(); cerrarGaf(); cargar(); } }
-    busy($("cdGo"), false);
+    if ($("cdGo")) busy($("cdGo"), false);
   };
 }
 document.addEventListener("contextmenu", e => { if (e.target.closest("#pDis, #ovMsg, .gc, .vista")) e.preventDefault(); });
