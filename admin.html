@@ -1605,7 +1605,8 @@ const ENLACES_DTO = {
 };
 function mandarDistrital(i, d){
   const R = i.reg, dto = Number(i.distrito || R.distrito), en = ENLACES_DTO[dto], nom = (R.nombres + " " + R.apellidos).toUpperCase();
-  const tipo = i.tipo === "ESTRUCTURA" ? "COT Estructura" : i.tipo === "REFUERZO" ? "COT Refuerzo" + (i.rol ? " · " + (i.rol === "CENTRAL" ? "Central" : "Impulsor") : "") : "COT";
+  const tp = i.tipo || R.tipo || "", rl = i.rol || R.rol || "";
+  const tipo = tp === "ESTRUCTURA" ? "COT Estructura" : tp === "REFUERZO" ? "COT Refuerzo" + (rl ? " · " + (rl === "CENTRAL" ? "Central" : "Impulsor") : "") : "COT";
   const txt = `*Gafete COT listo para imprimir*\nNombre: ${nom}\nDistrito ${d2(dto)} · Sección ${i.seccion || R.seccion}\n${tipo}`;
   if (!en){ toast("Gafete descargado · guárdalo bien"); return; }
   const wa = `https://wa.me/52${en.t}?text=${encodeURIComponent(txt)}`;
