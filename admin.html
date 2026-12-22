@@ -579,6 +579,13 @@
 .waBtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:16px;padding:16px 14px;font-family:inherit;font-weight:800;font-size:16.5px;line-height:1.2;color:#fff;cursor:pointer;background:linear-gradient(135deg,#2fe07a 0%,#25d366 45%,#128c7e 100%);box-shadow:0 8px 22px rgba(18,140,126,.35),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .15s,box-shadow .15s;letter-spacing:.2px}
 .waBtn svg{width:26px;height:26px;flex:0 0 26px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.15))}
 .waBtn:active{transform:scale(.97);box-shadow:0 4px 12px rgba(18,140,126,.35)}
+.linkCot{background:linear-gradient(135deg,#7b1f33,#5d1626);color:#fff;border-radius:20px;padding:18px 16px;margin:0 0 16px;box-shadow:0 10px 26px rgba(93,22,38,.28)}
+.linkCot .lcT{font-size:17px;font-weight:800;line-height:1.3}
+.linkCot .lcU{margin:10px 0 12px;background:rgba(255,255,255,.14);border:1px dashed rgba(255,255,255,.45);border-radius:12px;padding:11px 8px;font-size:clamp(12px,3.7vw,16px);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;user-select:all}
+.linkCot .lcB{display:flex;gap:8px}
+.linkCot button{flex:1;border:0;border-radius:12px;padding:12px 10px;font-family:inherit;font-weight:800;font-size:14.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}
+.linkCot .lcWa{background:#25d366;color:#fff}.linkCot .lcWa svg{width:20px;height:20px}
+.linkCot .lcCp{background:#fff;color:#5d1626}
 </style>
 </head>
 <body>
@@ -766,6 +773,15 @@
       <div class="pane" id="pDis">
         <div class="ph1"><div><h2 id="disHola">Hola 👋</h2><p id="disSub">Aquí te llegan los gafetes de los COT de tu distrito.</p></div></div>
 
+        <div class="linkCot">
+          <div class="lcT">🔗 Este es el link que le mandas a tus COT para que hagan su gafete</div>
+          <div class="lcU" id="lcUrl">gafete.secretariadeorganizacion-bc.com</div>
+          <div class="lcB">
+            <button type="button" class="lcWa" id="lcWa"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16.04 3C9 3 3.3 8.7 3.3 15.73c0 2.25.6 4.45 1.72 6.38L3.2 29l7.08-1.84a12.7 12.7 0 0 0 5.76 1.38h.01c7.03 0 12.74-5.7 12.74-12.73C28.79 8.7 23.08 3 16.04 3Zm0 23.3h-.01a10.6 10.6 0 0 1-5.4-1.48l-.39-.23-4.2 1.1 1.12-4.1-.25-.42a10.55 10.55 0 0 1-1.62-5.64c0-5.84 4.76-10.6 10.61-10.6 5.84 0 10.6 4.76 10.6 10.6 0 5.85-4.76 10.6-10.6 10.6Z"/></svg>Mandar por WhatsApp</button>
+            <button type="button" class="lcCp" id="lcCp">Copiar link</button>
+          </div>
+        </div>
+
         <div class="hero">
           <div class="ringCard">
             <div class="ring"><svg viewBox="0 0 120 120"><circle class="tk" cx="60" cy="60" r="50"/><circle class="ar" id="dRing" cx="60" cy="60" r="50"/></svg><div class="v" id="dPct">0%</div></div>
@@ -945,7 +961,7 @@ const LINK_PANEL = location.href.split("#")[0].split("?")[0];
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const d2 = d => String(d).padStart(2,"0");
-const BUILD = "20261222150838";
+const BUILD = "20261222152149";
 async function checarVersion(){
   try {
     if (BUILD.indexOf("__") === 0) return;
@@ -1639,6 +1655,9 @@ function mandarDistrital(i, d){
     <button class="btn btn-sec full" type="button" onclick="closeMsg()" style="margin-top:10px;width:100%">Listo</button>`);
   $("waGo").onclick = () => window.open(wa, "_blank");
 }
+const LINK_COT_DIS = "https://gafete.secretariadeorganizacion-bc.com";
+$("lcWa").onclick = () => window.open("https://wa.me/?text=" + encodeURIComponent("Hola 👋 Entra a este link para hacer tu *gafete de COT*. Solo necesitas tu CURP, tomarte una foto y fotografiar tu INE:\n\n" + LINK_COT_DIS), "_blank");
+$("lcCp").onclick = async () => { try { await navigator.clipboard.writeText(LINK_COT_DIS); toast("Link copiado ✅"); } catch(e){ toast(LINK_COT_DIS); } };
 function confirmarDescarga(i){
   const nom = i.reg.nombres + " " + i.reg.apellidos;
   msg(`<div class="ctr k-rev"><div class="bigIco">⬇️</div><h3>¿Descargar ahora?</h3>
